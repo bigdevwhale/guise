@@ -1,0 +1,9 @@
+.godot/
+build/
+art/sheets/
+art/gen.log
+*.jks
+*.keystore
+export_credentials.cfg
+PROMPT.md
+__pycache__/

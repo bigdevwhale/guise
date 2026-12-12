@@ -1,0 +1,433 @@
+[
+ {
+  "id": "gallery",
+  "ru": "Зеркальная галерея",
+  "en": "The Mirror Gallery",
+  "tru": "Коридор увешан зеркалами. В каждом вы в личине – кроме одного, в самом конце. Оно затянуто тканью.",
+  "ten": "A corridor lined with mirrors. Every one shows you masked – except the last, which is draped in cloth.",
+  "opts": [
+   {
+    "ru": "Сдёрнуть ткань",
+    "en": "Pull the cloth away",
+    "fx": "upgrade 2, hp -6",
+    "rru": "Вы не успели разглядеть лицо, но руки запомнили что-то важное. Две карты улучшены, а голова теперь болит.",
+    "ren": "You never quite saw the face, but your hands remember something. Two cards improved; your head aches."
+   },
+   {
+    "ru": "Пройти мимо",
+    "en": "Walk past",
+    "fx": "gold 15",
+    "rru": "На подоконнике кто-то забыл кошелёк. Забывчивость на балу – обычное дело.",
+    "ren": "Someone left a purse on the sill. Forgetting things is common at this ball."
+   }
+  ]
+ },
+ {
+  "id": "dice",
+  "ru": "Игрок в кости",
+  "en": "The Dice Player",
+  "tru": "Под лестницей сидит человек в маске совы и трясёт стаканчик. «Тридцать дукатов. Чёт – ваши вдвое, нечет – мои».",
+  "ten": "Under the stairs a man in an owl mask rattles a cup. \"Thirty ducats. Even, you double it. Odd, it's mine.\"",
+  "opts": [
+   {
+    "ru": "Поставить 30 дукатов",
+    "en": "Stake 30 ducats",
+    "need": "gold 30",
+    "fx": "gamble 30",
+    "rru": "",
+    "ren": ""
+   },
+   {
+    "ru": "Отказаться",
+    "en": "Decline",
+    "fx": "",
+    "rru": "«Осторожные здесь надолго», – говорит он без всякого уважения.",
+    "ren": "\"The careful ones stay here longest,\" he says, without any respect."
+   }
+  ]
+ },
+ {
+  "id": "lostmask",
+  "ru": "Потерянная маска",
+  "en": "The Lost Mask",
+  "tru": "На ступенях лежит чёрное домино с оборванной лентой. Из зала доносится: «Моя маска! Кто-нибудь видел мою маску?»",
+  "ten": "A black domino mask with a torn ribbon lies on the steps. From the hall: \"My mask! Has anyone seen my mask?\"",
+  "opts": [
+   {
+    "ru": "Вернуть хозяйке",
+    "en": "Return it",
+    "fx": "gold 40",
+    "rru": "Дама благодарит вас так горячо, что становится неловко. И так щедро, что неловкость проходит.",
+    "ren": "The lady thanks you so warmly it is awkward, and so generously the awkwardness passes."
+   },
+   {
+    "ru": "Оставить себе",
+    "en": "Keep it",
+    "fx": "card domino, card gossip",
+    "rru": "Домино теперь ваше. Слух об этом – тоже.",
+    "ren": "The domino is yours now. So is the rumour."
+   }
+  ]
+ },
+ {
+  "id": "fountain",
+  "ru": "Фонтан во дворе",
+  "en": "The Courtyard Fountain",
+  "tru": "Во внутреннем дворе тихо. Вода в фонтане тёмная, на дне блестят маски – их бросают сюда те, кто решил остаться.",
+  "ten": "The inner courtyard is quiet. The fountain water is dark; masks glint on the bottom, thrown in by those who chose to stay.",
+  "opts": [
+   {
+    "ru": "Умыться",
+    "en": "Wash your face",
+    "fx": "hp 14",
+    "rru": "Вода холодная и пахнет розами. Становится легче.",
+    "ren": "The water is cold and smells of roses. You feel better."
+   },
+   {
+    "ru": "Бросить карту в воду",
+    "en": "Throw a card in",
+    "fx": "remove 1",
+    "rru": "Карта тонет медленно, как будто сомневается.",
+    "ren": "The card sinks slowly, as if it has doubts."
+   }
+  ]
+ },
+ {
+  "id": "maskmaker",
+  "ru": "Старый масочник",
+  "en": "The Old Mask-Maker",
+  "tru": "Старик у окна чинит чужую личину. «Ваши тоже потёрлись. Могу поправить за сорок. А могу отдать одну вещицу даром – если не боитесь уколоться».",
+  "ten": "An old man by the window mends someone's guise. \"Yours are worn too. I can fix them for forty. Or take a trinket for free – if you don't mind a prick.\"",
+  "opts": [
+   {
+    "ru": "Заплатить 40 дукатов",
+    "en": "Pay 40 ducats",
+    "need": "gold 40",
+    "fx": "gold -40, upgrade 2",
+    "rru": "Он работает молча и быстро. Две карты как новые, даже лучше.",
+    "ren": "He works fast and silent. Two cards are as good as new, even better."
+   },
+   {
+    "ru": "Взять вещицу",
+    "en": "Take the trinket",
+    "fx": "relic, hp -8",
+    "rru": "Игла в подкладке, как и обещано. Зато вещица настоящая.",
+    "ren": "A needle in the lining, as promised. But the trinket is real."
+   },
+   {
+    "ru": "Уйти",
+    "en": "Leave",
+    "fx": "",
+    "rru": "«Заходите, когда совсем износитесь», – говорит он вслед.",
+    "ren": "\"Come back when you're worn through,\" he calls after you."
+   }
+  ]
+ },
+ {
+  "id": "note",
+  "ru": "Записка на подносе",
+  "en": "A Note on a Tray",
+  "tru": "Паж подносит сложенный листок. Почерк Распорядителя: «Вы играете лучше, чем прошлый гость в вашей личине. Он тоже так думал. Возьмите – это его».",
+  "ten": "A page offers a folded sheet. The Master's hand: \"You play better than the last guest who wore your guise. He thought so too. Take this – it was his.\"",
+  "opts": [
+   {
+    "ru": "Взять",
+    "en": "Take it",
+    "fx": "rare",
+    "rru": "",
+    "ren": ""
+   },
+   {
+    "ru": "Порвать записку",
+    "en": "Tear it up",
+    "fx": "maxhp 5",
+    "rru": "Клочки вы сжигаете на свече. Дышится свободнее.",
+    "ren": "You burn the scraps on a candle. It is easier to breathe."
+   }
+  ]
+ },
+ {
+  "id": "vertep",
+  "ru": "Кукольный вертеп",
+  "en": "The Puppet Booth",
+  "tru": "В нише стоит раскрашенный ящик-вертеп. Старый кукольник подмигивает: «Кукла сама выбирает хозяина. Но иногда ей можно помочь – монетой».",
+  "ten": "A painted puppet booth stands in an alcove. The old puppeteer winks: \"A puppet chooses its master. Sometimes you can help it choose – with a coin.\"",
+  "opts": [
+   {
+    "ru": "Купить куклу · 50",
+    "en": "Buy a puppet · 50",
+    "fx": "gold -50, crew any",
+    "rru": "Кукла устраивается у вас на плече так, будто всегда там сидела.",
+    "ren": "The puppet settles on your shoulder as if it had always been there.",
+    "need": "gold 50"
+   },
+   {
+    "ru": "Починить сломанную",
+    "en": "Mend a broken one",
+    "fx": "crew ragdoll, hp -6",
+    "rru": "Вы колете пальцы иглой, зато кукла снова держится на ногах. Почти.",
+    "ren": "You prick your fingers, but the doll stands again. Almost."
+   },
+   {
+    "ru": "Уйти",
+    "en": "Leave",
+    "fx": "",
+    "rru": "Кукольник пожимает плечами. Куклы – тоже.",
+    "ren": "The puppeteer shrugs. So do the puppets."
+   }
+  ]
+ },
+ {
+  "id": "gilder",
+  "ru": "Позолотчик",
+  "en": "The Gilder",
+  "tru": "Мастер сидит над листками сусального золота и не дышит, чтобы их не сдуть. «Позолочу что угодно. Даже то, что золотить не стоит».",
+  "ten": "A craftsman sits over sheets of gold leaf, not breathing so as not to blow them away. \"I gild anything. Even what should not be gilded.\"",
+  "opts": [
+   {
+    "ru": "Позолотить карту · 40",
+    "en": "Gild a card · 40",
+    "fx": "gold -40, edition gilt",
+    "rru": "Тонкий слой золота ложится на карту, и она будто становится легче.",
+    "ren": "A thin layer of gold settles on the card, and it feels lighter somehow.",
+    "need": "gold 40"
+   },
+   {
+    "ru": "Попросить сургуча",
+    "en": "Ask for sealing wax",
+    "fx": "edition seal, card gossip",
+    "rru": "Он запечатывает карту сургучом и тут же рассказывает об этом всем вокруг.",
+    "ren": "He seals the card with wax and at once tells everyone about it."
+   }
+  ]
+ },
+ {
+  "id": "lace",
+  "ru": "Кружевница",
+  "en": "The Lacemaker",
+  "tru": "У окна сидит девушка с коклюшками. Кружево растёт у неё на подушке, как иней. «Могу обшить одну вашу карту. Платят у меня временем».",
+  "ten": "A girl with bobbins sits by the window. Lace grows on her pillow like frost. \"I can trim one of your cards. I take payment in time.\"",
+  "opts": [
+   {
+    "ru": "Отдать час жизни",
+    "en": "Give an hour of your life",
+    "fx": "edition lace, hp -5",
+    "rru": "Вы и не заметили, как прошёл этот час. Зато кружево вышло на загляденье.",
+    "ren": "You never noticed the hour go by. The lace came out beautifully."
+   },
+   {
+    "ru": "Полюбоваться и уйти",
+    "en": "Admire it and leave",
+    "fx": "hp 5",
+    "rru": "Глядеть на чужую работу – тоже отдых.",
+    "ren": "Watching someone else work is a rest too."
+   }
+  ]
+ },
+ {
+  "id": "gondola",
+  "ru": "Чёрная гондола",
+  "en": "The Black Gondola",
+  "tru": "У ступеней покачивается чёрная гондола без гондольера. На сиденье – сложенный лист бумаги и фонарь.",
+  "ten": "A black gondola without a gondolier rocks by the steps. On the seat lie a folded sheet of paper and a lantern.",
+  "opts": [
+   {
+    "ru": "Сесть и прочесть",
+    "en": "Sit down and read",
+    "fx": "note, hp -6",
+    "rru": "Лодка сама отплывает на несколько саженей, пока вы читаете, а потом возвращается. Становится зябко.",
+    "ren": "The boat drifts a few yards while you read, then comes back. You feel a chill."
+   },
+   {
+    "ru": "Взять только фонарь",
+    "en": "Take only the lantern",
+    "fx": "gold 20",
+    "rru": "Фонарь вы продаёте первому же лакею. Он не спрашивает, откуда.",
+    "ren": "You sell the lantern to the first footman you meet. He does not ask where it came from."
+   }
+  ]
+ },
+ {
+  "id": "cardtable",
+  "ru": "Карточный стол",
+  "en": "The Card Table",
+  "tru": "За столом трое в одинаковых масках зовут четвёртого. «Сыграем на карты. На ваши карты».",
+  "ten": "Three players in identical masks call for a fourth. \"Let's play for cards. For your cards.\"",
+  "opts": [
+   {
+    "ru": "Сыграть партию",
+    "en": "Play a hand",
+    "fx": "transform 2",
+    "rru": "Две ваши карты ушли за стол и вернулись совсем другими.",
+    "ren": "Two of your cards went to the table and came back entirely different."
+   },
+   {
+    "ru": "Смотреть со стороны",
+    "en": "Watch from aside",
+    "fx": "upgrade 1",
+    "rru": "Вы подсмотрели один приём и тут же его присвоили.",
+    "ren": "You spotted one trick and took it for yourself."
+   }
+  ]
+ },
+ {
+  "id": "dancehall",
+  "ru": "Малый зал",
+  "en": "The Small Hall",
+  "tru": "Здесь играют мазурку, и танцуют так, будто от этого зависит жизнь. Возможно, так и есть.",
+  "ten": "A mazurka is playing, and people dance as if their lives depended on it. Perhaps they do.",
+  "opts": [
+   {
+    "ru": "Танцевать до упаду",
+    "en": "Dance till you drop",
+    "fx": "hp -10, maxhp 6",
+    "rru": "Ноги гудят, но сердце бьётся ровнее и сильнее.",
+    "ren": "Your legs ache, but your heart beats steadier and stronger."
+   },
+   {
+    "ru": "Пригласить на тур вальса",
+    "en": "Ask for a waltz",
+    "fx": "card waltz",
+    "rru": "Партнёрша оставляет вам на память один поворот.",
+    "ren": "Your partner leaves you one turn as a keepsake."
+   },
+   {
+    "ru": "Постоять у стены",
+    "en": "Stand by the wall",
+    "fx": "hp 8",
+    "rru": "Иногда лучший танец – тот, который пропустил.",
+    "ren": "Sometimes the best dance is the one you sat out."
+   }
+  ]
+ },
+ {
+  "id": "library",
+  "ru": "Библиотека",
+  "en": "The Library",
+  "night": [
+   2,
+   3
+  ],
+  "tru": "Книги здесь стоят корешками внутрь. Между ними торчат записки – кто-то прятал их сто лет.",
+  "ten": "The books here stand with their spines turned inward. Notes stick out between them – someone has been hiding them for a hundred years.",
+  "opts": [
+   {
+    "ru": "Искать записки",
+    "en": "Look for notes",
+    "fx": "note",
+    "rru": "Записка нашлась в томе без названия.",
+    "ren": "The note was in a book with no title."
+   },
+   {
+    "ru": "Взять книгу",
+    "en": "Take a book",
+    "fx": "rare, hp -4",
+    "rru": "Книга тяжелее, чем кажется. И острее.",
+    "ren": "The book is heavier than it looks. And sharper."
+   }
+  ]
+ },
+ {
+  "id": "challenge",
+  "ru": "Вызов",
+  "en": "The Challenge",
+  "tru": "Кавалер в маске льва преграждает путь. «Вы наступили мне на тень. Я требую удовлетворения».",
+  "ten": "A cavalier in a lion mask blocks the way. \"You stepped on my shadow. I demand satisfaction.\"",
+  "opts": [
+   {
+    "ru": "Принять вызов",
+    "en": "Accept the challenge",
+    "fx": "fight elite",
+    "rru": "",
+    "ren": ""
+   },
+   {
+    "ru": "Извиниться · 20",
+    "en": "Apologise · 20",
+    "fx": "gold -20",
+    "rru": "Извинения принимаются только в золоте. Вы платите.",
+    "ren": "Apologies are accepted in gold only. You pay.",
+    "need": "gold 20"
+   },
+   {
+    "ru": "Сделать вид, что не слышали",
+    "en": "Pretend not to hear",
+    "fx": "card gossip",
+    "rru": "Через минуту о вашей трусости знает весь этаж.",
+    "ren": "Within a minute the whole floor knows about your cowardice."
+   }
+  ]
+ },
+ {
+  "id": "maze",
+  "ru": "Лабиринт зеркал",
+  "en": "The Mirror Maze",
+  "night": [
+   3
+  ],
+  "tru": "Зеркала стоят так тесно, что вы видите себя со всех сторон сразу. Одно из отражений не повторяет ваших движений.",
+  "ten": "The mirrors stand so close that you see yourself from every side at once. One reflection does not copy your movements.",
+  "opts": [
+   {
+    "ru": "Пойти за отражением",
+    "en": "Follow the reflection",
+    "fx": "note, edition crack",
+    "rru": "Отражение привело вас к записке и треснуло. Трещина перешла на одну из карт.",
+    "ren": "The reflection led you to a note and cracked. The crack moved onto one of your cards."
+   },
+   {
+    "ru": "Разбить зеркало",
+    "en": "Break the mirror",
+    "fx": "remove 1, hp -6",
+    "rru": "Осколки звенят долго. Одной карты в колоде стало меньше.",
+    "ren": "The shards ring for a long time. Your deck is one card lighter."
+   }
+  ]
+ },
+ {
+  "id": "confessor",
+  "ru": "Исповедник в маске",
+  "en": "The Masked Confessor",
+  "tru": "В нише за решёткой кто-то шепчет: «Скажите правду – и вам станет легче. Солжёте – станет выгоднее».",
+  "ten": "Behind a grille in an alcove someone whispers: \"Tell the truth and you will feel lighter. Lie and you will be richer.\"",
+  "opts": [
+   {
+    "ru": "Сказать правду",
+    "en": "Tell the truth",
+    "fx": "remove 1",
+    "rru": "Одна карта перестала вам принадлежать. И правда, легче.",
+    "ren": "One card no longer belongs to you. It does feel lighter."
+   },
+   {
+    "ru": "Солгать",
+    "en": "Lie",
+    "fx": "gold 35, card burn",
+    "rru": "За решёткой звенят монеты. И где-то пахнет палёным.",
+    "ren": "Coins clink behind the grille. Something smells of burning."
+   }
+  ]
+ },
+ {
+  "id": "fireworks",
+  "ru": "Фейерверк над лагуной",
+  "en": "Fireworks over the Lagoon",
+  "tru": "С балкона видно, как над лагуной готовят фейерверк. Фитиль уже тлеет, а пиротехник куда-то отошёл.",
+  "ten": "From the balcony you see fireworks being readied over the lagoon. The fuse is smouldering and the pyrotechnist has wandered off.",
+  "opts": [
+   {
+    "ru": "Просто смотреть",
+    "en": "Just watch",
+    "fx": "hp 10",
+    "rru": "Небо раскрывается золотыми зонтиками. На минуту бал перестаёт быть страшным.",
+    "ren": "The sky opens into golden umbrellas. For a minute the ball stops being frightening."
+   },
+   {
+    "ru": "Раздуть фитиль",
+    "en": "Fan the fuse",
+    "fx": "relic, card burn",
+    "rru": "Грохот, вспышка – и в руке у вас что-то ценное. И обожжённое.",
+    "ren": "A bang, a flash – and something valuable is in your hand. Something scorched."
+   }
+  ]
+ }
+]
