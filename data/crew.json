@@ -5,6 +5,6 @@
 {"id":"ballerina","ru":"Фарфоровая балерина","en":"Porcelain Dancer","cd":2,"act":"block 5","tru":"Даёт вам %d защиты на ход врага.","ten":"Gives you %d Guard for the foes' turn."},
 {"id":"kite","ru":"Бумажный дракон","en":"Paper Dragon","cd":3,"act":"dmg_all 5","tru":"Бьёт всех врагов на %d.","ten":"Hits every foe for %d."},
 {"id":"raven","ru":"Ворон на нитке","en":"Raven Puppet","cd":2,"act":"ail 3","tru":"Насылает на врага %d Хвори.","ten":"Gives a foe %d Blight."},
-{"id":"drummer","ru":"Заводной барабанщик","en":"Clockwork Drummer","cd":3,"act":"drawnext 2","tru":"В следующий ход вы берёте ещё %d карты.","ten":"Next turn you draw %d more cards."},
+{"id":"drummer","ru":"Заводной барабанщик","en":"Clockwork Drummer","cd":3,"act":"drawnext 2","tru":"Добавляет %d карты к вашему следующему добору.","ten":"Adds %d cards to your next draw."},
 {"id":"giant","ru":"Большая кукла","en":"Carnival Giant","cd":3,"act":"dmg 16","tru":"Бьёт врага на %d.","ten":"Hits a foe for %d."}
 ]

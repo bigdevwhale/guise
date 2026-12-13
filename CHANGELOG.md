@@ -6,6 +6,18 @@ line "<!-- tg", then 2-4 short lines in Russian for users (what is new, what is 
 then close it like any HTML comment. The release notes carry it, and the chat bot posts those lines.
 -->
 
+## [1.0.1] - 2026-12-13
+
+- A won ball now ends with a face: the Master offers you someone else's face, worn for a hundred years, and it looks back at you. Eighteen different faces, a new one with every win.
+- Puppeteer cards say what each puppet does and how often, and the card zoom shows every puppet with its portrait.
+- The ballroom picture in the prologue is redrawn: the dancers' hands are drawn properly now.
+
+<!-- tg
+«Личина» 1.0.1: после победы Распорядитель показывает лицо, которое вам достанется, и каждый раз новое – всего их восемнадцать, и все немного тревожные.
+На картах Кукольников теперь написано, что делает кукла и как часто.
+Во вступлении перерисована сцена танца: у танцоров нормальные руки.
+-->
+
 ## [1.0.0] - 2026-12-12
 
 First public release.

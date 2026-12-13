@@ -136,8 +136,10 @@ func run() -> void:
 	await shot("end")
 	if main.run.won:
 		await talk()
+		await sec(2.0)  # the offered face fades in
 		await shot("morning")
 		await press("Надеть лицо")
+		await sec(1.5)
 		await shot("ending")
 		await press("Дальше")
 		await shot("memento")

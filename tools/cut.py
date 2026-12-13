@@ -112,6 +112,21 @@ def events():
             cell.resize((384, 384), Image.LANCZOS).save(out / f"{id_}.png")
 
 
+def gifts():
+    """gifts_N -> art/gifts/gift_<k>.png: the faces offered to a winner, six square portraits per sheet."""
+    out = ROOT / "art" / "gifts"
+    out.mkdir(parents=True, exist_ok=True)
+    k = 0
+    for src in sorted(SHEETS.glob("gifts_*.png"), key=lambda p: int(p.stem.split("_")[1])):
+        im = Image.open(src).convert("RGB")
+        cw, ch = im.width / 3, im.height / 2
+        for i in range(6):
+            cx, cy = i % 3, i // 3
+            cell = im.crop((int(cx * cw) + 12, int(cy * ch) + 12, int((cx + 1) * cw) - 12, int((cy + 1) * ch) - 12))
+            cell.resize((384, 384), Image.LANCZOS).save(out / f"gift_{k}.png")
+            k += 1
+
+
 def frames(sheet="frames", suffix=""):
     """frames -> card_mask/card_face; frames_<house> -> card_mask_<house>/card_face_<house>."""
     src = SHEETS / f"{sheet}.png"
@@ -163,6 +178,7 @@ def kit():
 def main():
     kit()
     events()
+    gifts()
     cards()
     cards("face", "_f")
     for n, ids in enumerate(FOES):

@@ -219,7 +219,10 @@ STORY = {
     "bg_story3": "a vast dim cloakroom of faces: shelves from floor to vaulted ceiling hold hundreds of pale porcelain human faces with closed eyes, each with a small blank paper tag on a string, "
                  "some grey with dust and cobwebs; a fat moneylender in fur robes with a lantern peers greedily at one face; one gap on the nearest shelf with a fresh empty tag. "
                  "Mysterious and quietly eerie. The lower third is calm and dark.",
-    "bg_story4": "a grand ballroom at night full of dancing masked couples in faded costumes, seen from below; on a high gallery the three hosts of the nights look down on the dancers: "
+    "bg_story4": "a grand ballroom at night with a few dancing masked couples in faded costumes, seen from below; "
+                 "the couples are few and large enough to read clearly, each in a simple classic waltz hold: the lady's left hand rests flat on her partner's shoulder, "
+                 "her right hand is held in his left hand raised to the side, his right hand on her back; every hand is clearly drawn, small and elegant, "
+                 "exactly two arms per person and five fingers on each hand, no tangled or overlapping arms, no extra hands; on a high gallery the three hosts of the nights look down on the dancers: "
                  "a nobleman wearing three masks at once, a theatre impresario in a top hat with a red grinning mask, and a doge in black and gold with a black lacquer mask; "
                  "above them a huge clock with a blank dial, hands at five to midnight. The lower third shows the calm dark parquet.",
     "bg_story5": "a candle-lit side room of a palazzo: two masked figures duel at a small card table, a harlequin and a duellist in a black long-nosed mask; the playing cards between them show "
@@ -454,6 +457,34 @@ EVENT_ART = {
 }
 
 
+# The faces the Master offers a winner: each one worn for a hundred years by someone before you. One per win.
+FACE_GIFT_NOTE = ("Each cell is a head-and-shoulders portrait of ONE bare human face without any mask, seen from the front, "
+                  "large and centred in an old oval painted portrait vignette that fades into a dark teal-black background. "
+                  "Every face is anxious and quietly unsettling: eyes a little too wide and wet, looking straight at the viewer as if asking for help, "
+                  "skin pale like old wax, a faint thin seam or stitch line running along the hairline and jaw as if the face was taken off and put back on. "
+                  "Uneasy and eerie, not gory: no blood, no wounds, no gore. All faces are different people of different ages; no two alike.")
+FACE_GIFTS = [
+    ["a young woman with dark ringlets, her lips pressed tight, a single tear frozen on her cheek",
+     "an old man with a grey beard, eyebrows raised in alarm, his mouth half open as if mid-word",
+     "a plump middle-aged woman forcing a polite smile while her eyes are terrified",
+     "a thin young man with sunken cheeks, chewing his lower lip, staring sideways at something behind the viewer",
+     "a girl of about twelve with a pale serious face and huge dark eyes, too calm",
+     "a bald man with a sweaty forehead and a twitching smile that is too wide"],
+    ["an elderly lady in a lace cap, her eyes red from no sleep, lips trembling",
+     "a handsome young cavalier whose face has gone slack and empty, eyes unfocused and staring",
+     "a woman with powdered skin cracking like old paint, a fixed smile and worried eyes",
+     "a gaunt scholar with round spectacles, one lens cracked, pupils tiny with fear",
+     "a red-haired youth with freckles, his eyebrows knitted, sweat on his temples, holding his breath",
+     "a heavy-lidded old woman with a long nose, looking up from under her brows suspiciously"],
+    ["a young man with a perfect wax-like face and eyes that look in slightly different directions",
+     "a dark-skinned woman with a high collar, jaw clenched, staring with silent dread",
+     "an old sailor with a weathered face, mouth sewn into a faint line by the seam, eyes pleading",
+     "a pale woman with her hair pinned up, smiling sweetly while her eyes are full of tears",
+     "a boy with an anxious frown, his face slightly too small for his head, the seam visible around it",
+     "a face of the Master's age-old guest: a man of no clear age, a long tired face, eyes hollow and very old"],
+]
+
+
 def jobs():
     cards = json.loads((ROOT / "data" / "cards.json").read_text(encoding="utf-8"))
     out = {}
@@ -495,6 +526,9 @@ def jobs():
     evs = evs + [evs[0]] * (-len(evs) % 6)
     for n in range(0, len(evs), 6):
         out[f"events_{n // 6}"] = (cards_prompt([EVENT_ART[e] for e in evs[n:n + 6]]), True)
+    for n, items in enumerate(FACE_GIFTS):
+        out[f"gifts_{n}"] = (cards_prompt(items).replace("Subjects, left to right", FACE_GIFT_NOTE + "\nSubjects, left to right").replace(
+            "People are carnival figures whose faces are covered by masks, each with exactly two arms and five fingers on each hand. ", ""), True)
     out["kit_card"] = (grid_prompt("six small label pieces for the cards of a masquerade card game", 3, 2, KIT_CARD, KIT_NOTE), True)
     for h in HOUSE_FRAMES:
         out[f"frames_{h}"] = (frames_prompt(h), OUT / "frames.png")

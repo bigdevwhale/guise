@@ -145,8 +145,10 @@ static func side_text(s: Dictionary, face: bool, b = null, c = null) -> String:
 				out.append(("Верните из сброса в руку %d %s." % [n, UI.plural(n, "карту", "карты", "карт")]) if ru else ("Return %d %s from the discard to your hand." % [n, "card" if n == 1 else "cards"]))
 			"retal": out.append(("Ответный удар %d." if ru else "Riposte %d.") % n)
 			"summon":
-				var cd: Dictionary = D.crew[fx[1]]
-				out.append(("В свиту: %s." if ru else "Troupe: %s.") % (cd.ru if ru else cd.en))
+				# one puppet is described in full; several are only named (the zoom shows each one)
+				var dolls: Array = s.fx.filter(func(e): return e[0] == "summon").map(func(e): return e[1])
+				if dolls.size() == 1: out.append(("В свиту: %s." if ru else "Troupe: %s.") % puppet_text(fx[1], b))
+				elif fx[1] == dolls[0]: out.append(("В свиту: %s." if ru else "Troupe: %s.") % ", ".join(dolls.map(func(id): return UI.name_of(D.crew[id]))))
 			"pull": out.append("Вся свита действует сейчас." if ru else "Your whole troupe acts now.")
 			"speed": out.append(("Счётчики свиты −%d." if ru else "Troupe counters −%d.") % n)
 			"sac": out.append("Пожертвуйте первой куклой свиты (без неё карта не действует)." if ru else "Sacrifice your first puppet (without one the card does nothing).")
@@ -343,6 +345,28 @@ static func crew_text(b, m: Dictionary) -> String:
 	var turns: String = UI.plural(m.left, "ход", "хода", "ходов") if UI.lang == "ru" else ("turn" if m.left == 1 else "turns")
 	return "%s. %s %s" % [cd.ru if UI.lang == "ru" else cd.en, (cd.tru if UI.lang == "ru" else cd.ten) % n,
 		UI.t("Через %d %s.", "In %d %s.") % [m.left, turns]]
+
+## A puppet as a card names it: who it is, what it does and how often, so the card says what you get.
+static func puppet_text(id: String, b = null) -> String:
+	var cd: Dictionary = D.crew[id]
+	var act := puppet_act(id, b)
+	return "%s (%s)" % [cd.ru if UI.lang == "ru" else cd.en, act.left(1).to_lower() + act.substr(1)]
+
+## What a puppet does and how often, as a sentence without the final stop: "Every 3 turns heals you for 4".
+static func puppet_act(id: String, b = null) -> String:
+	var cd: Dictionary = D.crew[id]
+	var ru := UI.lang == "ru"
+	var n: int = cd.act[1]
+	var every: int = cd.cd
+	if b != null:
+		n = b.crew_power({"id": id})
+		if b.has("sandglass"): every = maxi(1, every - 1)
+	var act: String = ((cd.tru if ru else cd.ten) % n).trim_suffix(".")
+	act = act.left(1).to_lower() + act.substr(1)
+	var when: String
+	if every == 1: when = "Каждый ход" if ru else "Every turn"
+	else: when = ("Раз в %d %s" % [every, UI.plural(every, "ход", "хода", "ходов")]) if ru else ("Every %d turns" % every)
+	return "%s %s" % [when, act]
 
 static func edition_text(ed: String) -> String:
 	var e: Array = D.EDITIONS[ed]

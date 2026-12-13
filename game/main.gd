@@ -1121,7 +1121,15 @@ func zoom(c: Dictionary, b, acts: Array) -> void:
 			if not k in keys: keys.append(k)
 	var rows := []
 	if c.get("ed", "") != "": rows.append([c.ed, TX.edition_text(c.ed)])
-	for k in keys.slice(0, 4): rows.append([TX.kw_icon(k), "[b]%s.[/b] %s" % [TX.gloss_name(k), TX.gloss_body(k)]])
+	# every puppet the card calls gets its own plate with its portrait, so it is clear which doll comes
+	var dolls := []
+	for sd in ([D.side_of(c)] if nf else [D.side_of(c), D.other_side(c)]):
+		for fx in sd.fx:
+			if fx[0] == "summon" and not fx[1] in dolls: dolls.append(fx[1])
+	for id in dolls:
+		var cdd: Dictionary = D.crew[id]
+		rows.append(["crew/" + id, "[b]%s.[/b] %s" % [UI.name_of(cdd), TX.puppet_act(id, b) + "."]])
+	for k in keys.slice(0, 4 - dolls.size()): rows.append([TX.kw_icon(k), "[b]%s.[/b] %s" % [TX.gloss_name(k), TX.gloss_body(k)]])
 	# the emblems on both sides, explained in a compact legend
 	var icons: Array = TX.icons_in(TX.side_text(D.side_of(c), c.face, null, c))
 	if not nf:
@@ -1197,8 +1205,11 @@ func zoom(c: Dictionary, b, acts: Array) -> void:
 		var plate := UI.board()
 		plate.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		UI.place(o, plate, Vector2(16, ry), Vector2(508, rh))
-		UI.place(o, UI.medal(false, 40), Vector2(26, ry + (rh - 40) / 2))
-		UI.place(o, UI.icon(r[0], 28), Vector2(32, ry + (rh - 40) / 2 + 6))
+		if r[0].begins_with("crew/"):
+			UI.place(o, UI.image(r[0] + ".png", Vector2(48, 52)), Vector2(22, ry + (rh - 52) / 2))
+		else:
+			UI.place(o, UI.medal(false, 40), Vector2(26, ry + (rh - 40) / 2))
+			UI.place(o, UI.icon(r[0], 28), Vector2(32, ry + (rh - 40) / 2 + 6))
 		var rt := rich(r[1], 15, 410, UI.PAPER)
 		UI.place(o, rt, Vector2(80, ry + 10))
 		ry += rh + 8
@@ -1977,6 +1988,8 @@ func ending() -> void:
 	var s := _swap()
 	# dawn at last: the corridor window from the prologue, or the attic when a door is waiting
 	UI.backdrop(s, "bg/bg_attic.jpg" if Meta.notes_count() >= 9 else "bg/bg_story6.jpg", 0.25)
+	# the face on offer: someone else's, worn for a hundred years, and a different one every win
+	_gift_face(s, Vector2(270, UI.top + 40 + minf(120, maxf(0, H - 960) * 0.5)), 300, 1.8)
 	var pages: Array = D.story.ending_offer.map(say_line)
 	dialog(pages, func():
 		var o := _overlay(0.3, false)
@@ -1993,6 +2006,21 @@ func ending() -> void:
 		if not can_door:
 			UI.place(o, shadow_label(UI.t("Найдено записок: %d из 9 нужных", "Notes found: %d of the 9 needed") % Meta.notes_count(), 14), Vector2(0, H * 0.62 + 150), Vector2(540, 20)))
 
+const GIFT_FACES := 18
+
+## The face the Master offers on this win, faded in slowly in an old portrait frame, centred on top_mid.
+func _gift_face(parent: Control, top_mid: Vector2, side: float, fade: float) -> void:
+	var k := int(Meta.d.wins) % GIFT_FACES
+	var holder := Control.new()
+	holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	UI.place(parent, holder, top_mid - Vector2(side / 2, 0), Vector2(side, side))
+	UI.place(holder, UI.image("gifts/gift_%d.png" % k, Vector2(side * 0.8, side * 0.8), true), Vector2(side * 0.1, side * 0.1))
+	var fr := UI.image("ui/frame.png", Vector2(side, side))
+	fr.stretch_mode = TextureRect.STRETCH_SCALE
+	UI.place(holder, fr, Vector2.ZERO)
+	holder.modulate.a = 0.0
+	create_tween().tween_property(holder, "modulate:a", 1.0, fade).set_trans(Tween.TRANS_SINE)
+
 func _ending_text(e: Dictionary, key: String) -> void:
 	if not key in Meta.d.endings: Meta.d.endings.append(key)
 	var opened_z := false
@@ -2001,10 +2029,15 @@ func _ending_text(e: Dictionary, key: String) -> void:
 	var s := _swap()
 	UI.backdrop(s, "bg/bg_attic.jpg" if key == "door" else "bg/bg_palazzo.jpg", 0.5)
 	heading(s, UI.name_of(e), UI.top + 80)
+	# the face you put on looks back at you; behind the door it stays lying on the table
+	var ty: float = UI.top + 160
+	if key == "take":
+		_gift_face(s, Vector2(270, UI.top + 130), 220, 1.2)
+		ty += 220
 	var tx := shadow_label(e.tru if UI.lang == "ru" else e.ten, 19, UI.IVORY)
 	tx.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	tx.vertical_alignment = VERTICAL_ALIGNMENT_TOP
-	UI.place(s, tx, Vector2(40, UI.top + 160), Vector2(460, 300))
+	UI.place(s, tx, Vector2(40, ty), Vector2(460, 300))
 	if opened_z:
 		UI.place(s, shadow_label(UI.t("Открыт Дом: Безликие", "House unlocked: the Faceless"), 18, UI.GOLD, true), Vector2(0, H - 200), Vector2(540, 26))
 	UI.place(s, UI.button(UI.t("Дальше", "Continue"), _memento, "grand", 22), Vector2(110, H - 120), Vector2(320, 70))
