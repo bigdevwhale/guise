@@ -332,7 +332,7 @@ func _start_turn() -> void:
 	var kc := 0
 	if pw("keep_cour") > 0: kc = int(p.cour / 2)
 	if has("thread"): kc = maxi(kc, mini(p.cour, 1))
-	p.cour = mini(kc + pw("start_cour") + (2 if turn == 1 and has("coin") else 0), cour_cap())
+	p.cour = mini(kc + (2 if turn == 1 and has("coin") else 0), cour_cap())
 	comp = 1 if has("ribbon") else 0
 	comp3_done = false
 	metro_done = false
@@ -351,6 +351,8 @@ func _start_turn() -> void:
 	for c in sleeve: hand.append(c)
 	sleeve.clear()
 	ev.append({"t": "turn", "n": turn})
+	# a Manner's Flair is gained, not set: it wakes what reacts to gaining Flair
+	if pw("start_cour") > 0: _gain_cour(pw("start_cour"))
 	if back > 0 and pw("sleeve_cour") > 0: _gain_cour(pw("sleeve_cour") * back)
 	var n: int = 5 + opts.get("draw", 0) + pw("draw_turn") + p.draw_next + (2 if turn == 1 and has("garter") else 0)
 	p.draw_next = 0
@@ -362,9 +364,17 @@ func _start_turn() -> void:
 			if f.masked: _ail(f, pw("masked_ail"))
 	if flip_hand_next:
 		flip_hand_next = false
+		var flipped := 0
 		for c in hand:
-			if not D.cards[c.id].nf: c.face = not c.face
+			if not D.cards[c.id].nf:
+				c.face = not c.face
+				flipped += 1
 		ev.append({"t": "handflip"})
+		# a foe's flip is still a flip in your hand: the Manners that count flips answer it
+		for k in flipped:
+			if pw("flip_dmg") > 0: _hit_random(pw("flip_dmg"))
+			if pw("flip_block") > 0: _block(pw("flip_block"), false)
+		_check_end()
 
 func _run_queue() -> void:
 	while not queue.is_empty() and pending.is_empty() and result == "":

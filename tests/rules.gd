@@ -67,6 +67,26 @@ func _initialize() -> void:
 	if bw.p.cour > 2:
 		failed = true
 		printerr("dampen let flair rise: ", bw.p.cour)
+	# Manners: Flair from the start of the turn is gained (wakes cour_block); a foe's hand flip counts as flips
+	var bm := B.new()
+	bm.setup([], 70, 70, [], ["footman"], {"seed": 5})
+	bm.hand = []
+	bm.p.pow = {"start_cour": 1, "cour_block": 2}
+	bm.end_turn()
+	if bm.p.cour != 1 or bm.p.block < 2:
+		failed = true
+		printerr("start_cour did not wake cour_block: flair ", bm.p.cour, " guard ", bm.p.block)
+	var bf := B.new()
+	bf.setup([], 70, 70, [], ["footman"], {"seed": 5})
+	bf.hand = [D.new_card("candle"), D.new_card("candle")]
+	bf.discard = []
+	bf.draw_pile = []
+	bf.p.pow = {"flip_block": 2}
+	bf.flip_hand_next = true
+	bf.end_turn()
+	if bf.p.block != 4:
+		failed = true
+		printerr("a foe's hand flip did not count for flip_block: guard ", bf.p.block)
 	# every boss can be fought to the end
 	for nt in D.nights:
 		for enc in nt.boss + nt.elite:

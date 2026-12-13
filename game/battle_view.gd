@@ -27,6 +27,7 @@ var drag := {}
 var shown_hp := 0
 var done := false
 var crew_layer: Control
+var manner_layer: Control
 var rule_layer: Control
 var seek_layer: Control
 var night := 1
@@ -54,6 +55,9 @@ func setup(battle, main_ref, kind_name: String) -> void:
 	crew_layer = Control.new()
 	crew_layer.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	UI.place(self, crew_layer, Vector2(6, UI.top + 176), Vector2(70, 200))
+	manner_layer = Control.new()
+	manner_layer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	UI.place(self, manner_layer, Vector2(540 - 6 - 52, UI.top + 176), Vector2(52, 260))
 	rule_layer = Control.new()
 	rule_layer.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	UI.place(self, rule_layer, Vector2(0, UI.top + 112), Vector2(540, 54))
@@ -300,6 +304,7 @@ func refresh() -> void:
 	_refresh_bottom()
 	_refresh_banner()
 	_refresh_crew()
+	_refresh_manners()
 	_refresh_rule()
 	_refresh_seek()
 	if tut < 0 and not busy and b.result == "" and (b.comp >= 2 or b.hand.any(_counts_comp)):
@@ -327,6 +332,52 @@ func _refresh_crew() -> void:
 		medal.gui_input.connect(func(e):
 			if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT:
 				main.sheet(UI.name_of(D.crew[m.id]), [["hourglass", TX.crew_text(b, m)], ["crew", TX.gloss("crew")]], "crew/%s.png" % m.id))
+
+## What lasts the whole duel: the Manners played, and the troupe's bonus. On the right edge, mirroring the troupe.
+func _manners() -> Array:
+	var out := []
+	var pows: Dictionary = b.p.pow.duplicate()
+	# «Stronger Strings» and the troupe Manners add up to the same thing: one emblem for both
+	if b.p.crew_bonus > 0: pows["crew_plus"] = pows.get("crew_plus", 0) + b.p.crew_bonus
+	for k in pows:
+		if pows[k] > 0: out.append([TX.POWER_ICON.get(k, "seal_manner"), TX.power_text(k, pows[k]), pows[k] if TX.power_counts(k) else 0])
+	return out
+
+func _refresh_manners() -> void:
+	for ch in manner_layer.get_children(): ch.queue_free()
+	var list := _manners()
+	if list.is_empty(): return
+	const MAX := 5
+	var shown := mini(list.size(), MAX)
+	for i in shown:
+		var y: float = i * 50.0
+		var more := list.size() - MAX + 1 if i == MAX - 1 and list.size() > MAX else 0
+		var medal := UI.medal(false, 46)
+		medal.mouse_filter = Control.MOUSE_FILTER_STOP
+		UI.place(manner_layer, medal, Vector2(0, y))
+		if more > 0:
+			UI.place(manner_layer, UI.label("+%d" % more, 17, UI.IVORY, true), Vector2(0, y + 10), Vector2(46, 26))
+		else:
+			var ic := UI.icon(list[i][0], 28)
+			ic.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			UI.place(manner_layer, ic, Vector2(9, y + 9))
+			# a small star says what kind of thing this is; the number is its strength
+			var star := UI.icon("seal_manner", 16)
+			star.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			UI.place(manner_layer, star, Vector2(-4, y - 2))
+			if list[i][2] > 0:
+				var cnt := UI.medal(true, 20)
+				cnt.mouse_filter = Control.MOUSE_FILTER_IGNORE
+				UI.place(manner_layer, cnt, Vector2(30, y + 28))
+				UI.place(manner_layer, UI.label(str(list[i][2]), 11, UI.IVORY, true), Vector2(30, y + 28), Vector2(20, 19))
+		medal.gui_input.connect(func(e):
+			if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT: _manner_sheet())
+
+func _manner_sheet() -> void:
+	var rows := [["seal_manner", UI.t("[b]Манеры[/b] действуют с розыгрыша до конца боя. Сыгранная Манера уходит из колоды до следующего боя; одинаковые складываются.",
+		"[b]Manners[/b] work from the moment they are played until the duel ends. A played Manner leaves the deck until the next duel; the same ones stack.")]]
+	for m in _manners(): rows.append([m[0], m[1]])
+	main.sheet(UI.t("До конца боя", "For the duel"), rows)
 
 func _refresh_rule() -> void:
 	for ch in rule_layer.get_children(): ch.queue_free()

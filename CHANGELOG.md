@@ -6,6 +6,18 @@ line "<!-- tg", then 2-4 short lines in Russian for users (what is new, what is 
 then close it like any HTML comment. The release notes carry it, and the chat bot posts those lines.
 -->
 
+## [1.0.2] - 2026-12-13
+
+- Manners in play are now visible in a duel: a column of emblems on the right shows every effect that lasts the whole duel, with its stacked strength; tap it for the full list. Stronger Strings shows there too.
+- "At the start of your turn: +Flair" now counts as gaining Flair, so "Whenever you gain Flair, gain Guard" and the violin answer it.
+- When a guest flips your hand, the Manners that count flips in your hand now answer each flipped card.
+
+<!-- tg
+«Личина» 1.0.2: сыгранные Манеры теперь видно в бою – колонка значков справа, по тапу полный список того, что действует до конца боя.
+Кураж в начале хода от Манеры теперь будит карты, которые срабатывают на получение Куража.
+Когда гость переворачивает вам руку, Манеры на перевороты тоже срабатывают.
+-->
+
 ## [1.0.1] - 2026-12-13
 
 - A won ball now ends with a face: the Master offers you someone else's face, worn for a hundred years, and it looks back at you. Eighteen different faces, a new one with every win.

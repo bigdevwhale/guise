@@ -36,6 +36,25 @@ const POWERS := {
 	"comp_energy": ["Когда Выдержка в первый раз за ход дойдёт до 3: +%d такт.", "The first time each turn Composure reaches 3: +%d beat."],
 }
 
+## The emblem of each Manner in play, from the icons the cards already use.
+const POWER_ICON := {
+	"mask_block": "seal_mask", "face_dmg": "seal_face", "start_cour": "cour", "keep_cour": "cour", "flip_dmg": "flip", "flip_block": "flip",
+	"end_ail": "ail", "ail_plus": "ail", "masked_ail": "ail", "thorns": "retal", "cour_block": "cour", "shard_dmg": "shard",
+	"shard_start": "shard", "shard_cour": "shard", "mirror_face": "mirror", "keep_block": "anchor", "end_block_dmg": "shield",
+	"retal_turn": "retal", "crew_plus": "crew", "sac_energy": "crew", "crew_speed": "hourglass", "dn_luck": "dn",
+	"sleeve_cour": "sleeve", "sleeve_cap": "sleeve", "tuck_draw": "sleeve", "draw_turn": "deck",
+	"comp_block": "comp", "comp_draw": "comp", "comp_energy": "comp",
+}
+
+## A Manner's rule with its stacked strength, as the cards word it.
+static func power_text(name: String, n: int) -> String:
+	var tpl: String = POWERS[name][0 if UI.lang == "ru" else 1]
+	return tpl % n if "%d" in tpl else tpl
+
+## Whether a Manner has a strength worth a number on its emblem (some only switch a rule on).
+static func power_counts(name: String) -> bool:
+	return "%d" in POWERS[name][0]
+
 const GLOSS := {
 	"cour": ["Кураж", "Flair", "Растёт на 1, когда вы играете Маску после Лица или Лицо после Маски. Каждый Кураж: +25% к урону, защите и сбитой спеси. В конце хода сбрасывается.",
 		"Rises by 1 when you play a Mask after a Face or a Face after a Mask. Each Flair: +25% damage, Guard and Poise broken. Lost at the end of the turn."],	"poise": ["Спесь", "Poise", "Прочность личины врага. Собьёте до нуля – личина слетит: враг пропустит ход и будет получать на 50% больше урона, но начнёт бить сильнее.",
@@ -116,8 +135,7 @@ static func side_text(s: Dictionary, face: bool, b = null, c = null) -> String:
 			"exh": out.append("Разовая." if ru else "Once.")
 			"str": out.append(("Напор +%d." if ru else "Drive +%d.") % n)
 			"pow":
-				var tpl: String = POWERS[fx[1]][0 if ru else 1]
-				out.append(tpl % fx[2] if "%d" in tpl else tpl)
+				out.append(power_text(fx[1], int(fx[2])))
 			"dmg_per":
 				var v2 := int(floor((int(fx[2]) + 0) * m * (0.75 if weak else 1.0)))
 				var what: Array = {"face": ["каждое Лицо в руке", "each Face in your hand"], "mask": ["каждую Маску в руке", "each Mask in your hand"],
