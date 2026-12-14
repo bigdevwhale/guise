@@ -379,6 +379,8 @@ func _start_turn() -> void:
 func _run_queue() -> void:
 	while not queue.is_empty() and pending.is_empty() and result == "":
 		_apply(queue.pop_front())
+		# a choice left after the duel is decided is moot: the duel ends with the card
+		if not pending.is_empty() and (alive().is_empty() or p.hp <= 0): pending = {}
 	if pending.is_empty() and not current.is_empty(): _finish_card()
 
 func _finish_card() -> void:

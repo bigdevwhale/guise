@@ -31,6 +31,18 @@ func _initialize() -> void:
 					failed = true
 					printerr("card stuck in hand: ", id)
 				b.end_turn()
+	# a killing blow ends the duel at once: no flip is asked for after the last foe falls
+	var bk := B.new()
+	bk.setup([], 70, 70, [], ["footman"], {"seed": 3})
+	var tumble := D.new_card("tumble")
+	tumble.face = true
+	bk.hand = [tumble, D.new_card("candle")]
+	bk.p.energy = 9
+	bk.foes[0].hp = 1
+	bk.play(0, 0)
+	if bk.result != "win" or not bk.pending.is_empty():
+		failed = true
+		printerr("killing blow with a flip left: result '", bk.result, "' pending ", bk.pending)
 	# Composure: same side in a row builds it, a switch resets it and gives Flair
 	var bc := B.new()
 	bc.setup([], 70, 70, [], ["footman"], {"seed": 5})
