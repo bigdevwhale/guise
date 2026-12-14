@@ -6,6 +6,16 @@ line "<!-- tg", then 2-4 short lines in Russian for users (what is new, what is 
 then close it like any HTML comment. The release notes carry it, and the chat bot posts those lines.
 -->
 
+## [1.0.3] - 2026-12-14
+
+- In the hand, the tab that shows a card's other side now sits over the card's top-left corner, above its cost, so it can't be taken for the neighbour's. When many cards are in hand, the tab gets narrower to stay over its own card.
+- A killing blow now wins the duel at once, even if the card still had "flip a card in hand" left to do.
+
+<!-- tg
+«Личина» 1.0.3: ярлычок с другой стороной карты теперь висит над левым углом карты, над стоимостью – больше не спутать, к какой карте он относится.
+Победа засчитывается сразу, как только гость повержен, даже если у карты ещё остался переворот карты в руке.
+-->
+
 ## [1.0.2] - 2026-12-13
 
 - Manners in play are now visible in a duel: a column of emblems on the right shows every effect that lasts the whole duel, with its stacked strength; tap it for the full list. Stronger Strings shows there too.
