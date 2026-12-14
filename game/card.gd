@@ -189,23 +189,33 @@ func _digest(s: Dictionary, ink: Color) -> void:
 			UI.place(self, l, Vector2(8 * k + px + 3 * k, y - 2 * k), Vector2(room - px, 26 * k))
 		y += 26 * k
 
-## A small tab above the card's top edge: the cost and the main job of its other side,
-## so the hand shows at a glance what a flip would give.
+## A small tab above the card's top-left corner, over its cost: the cost and the main job of its other side,
+## so the hand shows at a glance what a flip would give. It sits in the corner that stays in sight when the hand
+## fans out, and when only a narrow strip shows it sheds the flip mark, then the cost, to stay inside the strip.
 func add_peek() -> void:
 	if D.cards[c.id].nf or c.get("temp", false) and c.id == "shard": return
 	var view := c.duplicate()
 	view.face = not show_face
 	var s := D.side_of(view)
 	var other_face: bool = view.face
+	var room := 58.0 if digest_w <= 0 else (digest_w / k) - 6
+	var with_flip := room >= 58
+	var with_cost := room >= 40
+	var w := 58.0 if with_flip else (40.0 if with_cost else 26.0)
 	var tab := UI.panel(Color(0.12, 0.15, 0.17, 0.96) if other_face else Color(0.93, 0.88, 0.76, 0.97), UI.GOLD if other_face else UI.GOLD_DARK, int(6 * k), maxi(1, int(round(1.5 * k))))
 	tab.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	UI.place(self, tab, Vector2(86, -21) * k, Vector2(58, 25) * k)
-	var fl := UI.icon("flip", 14 * k)
-	fl.modulate = Color(1, 1, 1, 0.7)
-	UI.place(self, fl, Vector2(90, -16) * k)
-	var cl := UI.label("–" if s.cost >= 9 else str(s.cost), int(14 * k), UI.IVORY if other_face else UI.INK, true, true)
-	UI.place(self, cl, Vector2(104, -20) * k, Vector2(14, 22) * k)
-	UI.place(self, UI.icon(side_icon(s), 19 * k), Vector2(120, -18) * k)
+	UI.place(self, tab, Vector2(4, -21) * k, Vector2(w, 25) * k)
+	var x := 8.0
+	if with_flip:
+		var fl := UI.icon("flip", 14 * k)
+		fl.modulate = Color(1, 1, 1, 0.7)
+		UI.place(self, fl, Vector2(x, -16) * k)
+		x += 14
+	if with_cost:
+		var cl := UI.label("–" if s.cost >= 9 else str(s.cost), int(14 * k), UI.IVORY if other_face else UI.INK, true, true)
+		UI.place(self, cl, Vector2(x, -20) * k, Vector2(14, 22) * k)
+		x += 16
+	UI.place(self, UI.icon(side_icon(s), 19 * k), Vector2(x, -18) * k)
 
 ## Each House has its own card stock; the base frame stays for neutral cards and curses.
 static func frame_path(house: String, face: bool) -> String:
