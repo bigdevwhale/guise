@@ -376,10 +376,14 @@ func houses() -> void:
 	# memento
 	if not Meta.d.memento.is_empty() and D.cards.has(Meta.d.memento.get("id", "")):
 		var mm: Dictionary = Meta.d.memento
+		# a tap shows the card itself; the choice to take it is made there
 		var mb := UI.button((UI.t("Памятка: «%s» – %s", "Memento: \"%s\" – %s") % [UI.name_of(D.cards[mm.id]), UI.t("взять", "take") if Meta.d.use_memento else UI.t("не брать", "leave")]), func():
-			Meta.d.use_memento = not Meta.d.use_memento
-			Meta.save()
-			houses(), "dark", 15)
+			var mc: Dictionary = mm.duplicate()
+			if not mc.has("face"): mc.face = true
+			zoom(mc, null, [[UI.t("Не брать на бал", "Leave it behind") if Meta.d.use_memento else UI.t("Взять на бал", "Take it to the ball"), func():
+				Meta.d.use_memento = not Meta.d.use_memento
+				Meta.save()
+				houses(), true, "dark" if Meta.d.use_memento else "gold"]]), "dark", 15)
 		UI.place(s, mb, Vector2(70, y3), Vector2(400, 40))
 		y3 += 48
 	if mode == "custom": back_cb = custom_ball

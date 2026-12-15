@@ -6,6 +6,14 @@ line "<!-- tg", then 2-4 short lines in Russian for users (what is new, what is 
 then close it like any HTML comment. The release notes carry it, and the chat bot posts those lines.
 -->
 
+## [1.0.4] - 2026-12-15
+
+- On the House choice screen, tapping the memento opens the card itself, both sides with their abilities; the button under it takes the card to the ball or leaves it behind.
+
+<!-- tg
+«Личина» 1.0.4: на экране выбора Дома нажмите на памятку – откроется сама карта с обеими сторонами. Взять её на бал или оставить – кнопкой под картой.
+-->
+
 ## [1.0.3] - 2026-12-14
 
 - In the hand, the tab that shows a card's other side now sits over the card's top-left corner, above its cost, so it can't be taken for the neighbour's. When many cards are in hand, the tab gets narrower to stay over its own card.
