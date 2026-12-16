@@ -46,6 +46,8 @@ godot --headless --path . --export-debug Android build/Guise.apk      # debug AP
 
 Pictures come from `tools/gen_art.py` (prompts) and `tools/cut.py` (cuts the sheets). Package id: `app.guise`. Pushing a `v*` tag builds a signed APK in GitHub Actions and publishes a release with the notes from `CHANGELOG.md`.
 
+The APK is a Gradle build, so the Android launch screen shows no icon before the boot splash: unzip `android_source.zip` from the 4.5.1 export templates into `android/build`, then run `python tools/android_splash.py` (the release workflow does both).
+
 Part of [StillCraft](https://bigdevwhale.github.io/stillcraft/), small free apps without ads.
 
 ## License

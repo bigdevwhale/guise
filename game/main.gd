@@ -237,8 +237,9 @@ func _prologue_page(i: int, then: Callable) -> void:
 	var nx := UI.button(UI.t("Войти", "Enter") if last else UI.t("Дальше", "Next"), func(): _prologue_page(i + 1, then), "gold", 18)
 	UI.place(s, nx, Vector2(360, py + ph - 66), Vector2(140, 44))
 	if not last:
-		var sk := UI.button(UI.t("Пропустить", "Skip"), then, "dark", 14)
-		UI.place(s, sk, Vector2(400, UI.top + 16), Vector2(124, 38))
+		# right beside «Next», under the thumb, and saying what it skips
+		var sk := UI.button(UI.t("Пропустить всё", "Skip it all"), then, "dark", 15)
+		UI.place(s, sk, Vector2(206, py + ph - 63), Vector2(146, 38))
 	var tw2 := s.create_tween()
 	tw2.tween_interval(0.35)
 	tw2.tween_property(paper, "modulate:a", 1.0, 0.4)
@@ -272,6 +273,14 @@ func palazzo() -> void:
 	for r in rows:
 		_plaque(s, Vector2(24, y), Vector2(492, hh - 10), r[0], r[1], r[2], r[3], r[4])
 		y += hh
+	# before the first night the way in is marked: a gold frame breathes round «A new night»
+	if Meta.d.runs == 0 and not Meta.has_run():
+		var ring := UI.panel(Color(1.0, 0.85, 0.45, 0.10), Color(1.0, 0.86, 0.5), 14, 4)
+		ring.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		UI.place(s, ring, Vector2(14, UI.top + 114), Vector2(512, hh + 10))
+		var tw := ring.create_tween().set_loops()
+		tw.tween_property(ring, "modulate:a", 0.45, 0.7).set_trans(Tween.TRANS_SINE)
+		tw.tween_property(ring, "modulate:a", 1.0, 0.7).set_trans(Tween.TRANS_SINE)
 	# back on the left, alone; the small duties as round brass seals on the right
 	UI.place(s, UI.round_button("back", UI.t("Назад", "Back"), title, 62), Vector2(10, H - 96))
 	var duties := [

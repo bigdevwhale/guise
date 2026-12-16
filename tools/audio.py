@@ -72,4 +72,7 @@ save("die", seq([tone(294, 0.25, 7), tone(220, 0.25, 7), tone(147, 0.5, 5)], 0.1
 save("coin", seq([tone(1568, 0.12, 12, (1, 0.5)), tone(2093, 0.3, 8, (1, 0.5))], 0.07), 0.4)
 save("cour", seq([tone(660, 0.1, 10), tone(880, 0.22, 8)], 0.06), 0.4)
 save("win", seq([tone(523, 0.25, 5), tone(659, 0.25, 5), tone(784, 0.25, 5), tone(1047, 0.7, 3)], 0.13), 0.5)
+# a card dealt into the hand: a short soft slide; the discard shuffled into the deck: a quick riffle
+save("deal", noise(0.06, 18, 0.35), 0.3)
+save("shuffle", seq([noise(0.03, 20, 0.6) for _ in range(9)], 0.028), 0.35)
 print("ok")

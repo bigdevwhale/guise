@@ -37,6 +37,11 @@ var lift_i := -1
 var lift_node: Control
 var lift_src: Control
 var press_n := 0
+# card motion: where a card entering the hand comes from, what was up the sleeve, when the hand settles
+var came_from := []
+var pre_sleeve := []
+var hand_settle := 0.0
+var well_n := {}
 
 func setup(battle, main_ref, kind_name: String) -> void:
 	b = battle
@@ -71,6 +76,8 @@ func setup(battle, main_ref, kind_name: String) -> void:
 	banner = Control.new()
 	banner.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	UI.place(self, banner, Vector2(0, table_y + 84), Vector2(540, 40))
+	# the prompt lies over the tops of the cards (their side tabs), never under them; taps pass through to the cards
+	banner.z_index = 5
 	hand_layer = Control.new()
 	hand_layer.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	UI.place(self, hand_layer, Vector2.ZERO, size)
@@ -308,8 +315,8 @@ func refresh() -> void:
 	_refresh_rule()
 	_refresh_seek()
 	if tut < 0 and not busy and b.result == "" and (b.comp >= 2 or b.hand.any(_counts_comp)):
-		main.tip("comp", UI.t("Менять стороны выгодно: растёт Кураж.\n\nНо можно и держать роль: сыграйте несколько карт одной стороной подряд – вырастет Выдержка. Раз в ход третья подряд карта одной стороны (Выдержка 2 → 3) стоит на 1 такт меньше: карта за 1 такт выходит бесплатной, а некоторые карты бьют и защищают за каждую её единицу.\n\nКураж или Выдержка – решать вам в каждый ход. Ярлычок над картой показывает её оборот: цену и что он делает.",
-			"Switching sides pays: Flair grows.\n\nBut you can also stay in character: play several cards on the same side in a row and Composure rises. Once a turn the third card in a row on one side (Composure 2 → 3) costs 1 beat less: a 1-beat card comes free, and some cards strike and guard for each point of it.\n\nFlair or Composure – your call every turn. The tab above each card shows its other side: its cost and what it does."))
+		main.tip("comp", UI.t("Менять стороны выгодно: растёт Кураж. А можно держать роль: несколько карт одной стороны подряд растят Выдержку, и раз в ход третья такая карта стоит на 1 такт меньше.\n\nКураж или Выдержка – решать вам в каждый ход. Подробнее – в «?».",
+			"Switching sides pays: Flair grows. Or stay in character: several cards on the same side in a row raise Composure, and once a turn the third such card costs 1 beat less.\n\nFlair or Composure – your call every turn. More under «?»."))
 
 func _counts_comp(c: Dictionary) -> bool:
 	return "comp" in TX.keywords(D.side_of(c)) or (not D.cards[c.id].nf and "comp" in TX.keywords(D.other_side(c)))
@@ -420,7 +427,9 @@ func _refresh_seek() -> void:
 		node.position = Vector2(270 - total / 2 + i * (w + gap), y)
 		node.mouse_filter = Control.MOUSE_FILTER_STOP
 		node.gui_input.connect(func(e):
-			if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT: _act(func(): b.pick(i)))
+			if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT and not busy:
+				came_from.append([opts[i], node.position + node.pivot_offset])
+				_act(func(): b.pick(i)))
 		seek_layer.add_child(node)
 	var skip := UI.button(UI.t("Ничего не брать", "Take nothing"), func(): _act(func(): b.skip_pick()), "dark", 16)
 	UI.place(seek_layer, skip, Vector2(170, y + Card.BASE.y * k + 24), Vector2(200, 44))
@@ -599,12 +608,15 @@ func _refresh_banner() -> void:
 		text = UI.t("Выберите, кого ударить", "Choose a target")
 		btn = UI.button(UI.t("Отмена", "Cancel"), func(): _clear_target(), "dark", 15)
 	if text == "": return
-	UI.place(banner, UI.paper(), Vector2(14, -6), Vector2(512, 50))
+	var pp := UI.paper()
+	pp.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	UI.place(banner, pp, Vector2(14, -8), Vector2(512, 46))
 	var l := UI.label(text, 16, UI.INK, true)
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
-	UI.place(banner, l, Vector2(34, 6), Vector2(340, 26))
+	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	UI.place(banner, l, Vector2(34, 2), Vector2(340, 26))
 	btn.mouse_filter = Control.MOUSE_FILTER_STOP
-	UI.place(banner, btn, Vector2(400, 2), Vector2(112, 34))
+	UI.place(banner, btn, Vector2(400, -2), Vector2(112, 34))
 
 func _hand_slot(i: int, n: int) -> Array:
 	var w := Card.BASE.x * HAND_K
@@ -615,9 +627,16 @@ func _hand_slot(i: int, n: int) -> Array:
 	var off := i - mid
 	return [Vector2(x0 + i * step, H - 64 - h + off * off * 2.2), off * 0.03]
 
+## The hand is drawn anew, but a card that was already in it glides from where it lay to its new place
+## (and turns over if its side changed); a new card is dealt from its pile; a card gone from the hand flies to its pile.
 func _refresh_hand() -> void:
 	_unlift()
-	for ch in hand_layer.get_children(): ch.queue_free()
+	var was := []
+	for ch in hand_layer.get_children():
+		if ch.is_queued_for_deletion(): continue
+		if ch.has_meta("card"): was.append(ch)
+		else: ch.queue_free()
+	var dealt := 0
 	var n: int = b.hand.size()
 	for i in n:
 		var c: Dictionary = b.hand[i]
@@ -640,7 +659,140 @@ func _refresh_hand() -> void:
 		if not OS.has_feature("mobile"):
 			node.mouse_entered.connect(func(): if drag.is_empty() and not busy: _lift(i, node))
 			node.mouse_exited.connect(func(): if lift_i == i and drag.is_empty(): _unlift())
+		node.set_meta("card", c)
+		node.set_meta("face", c.face)
 		hand_layer.add_child(node)
+		var old: Control = null
+		for o in was:
+			if is_same(o.get_meta("card"), c):
+				old = o
+				break
+		if old == null:
+			_deal(node, dealt)
+			dealt += 1
+			continue
+		was.erase(old)
+		var home := node.position
+		var rot := node.rotation
+		if old.position.distance_to(home) > 0.5 or absf(old.rotation - rot) > 0.002 or old.scale != Vector2.ONE:
+			node.position = old.position
+			node.rotation = old.rotation
+			node.scale = old.scale
+			var tw := node.create_tween().set_parallel().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+			tw.tween_property(node, "position", home, 0.22)
+			tw.tween_property(node, "rotation", rot, 0.22)
+			tw.tween_property(node, "scale", Vector2.ONE, 0.22)
+		if old.get_meta("face") != c.face: _turn_over(node, old)
+		else: old.queue_free()
+	for o in was: _send(o, _pile_of(o.get_meta("card")))
+	var now := Time.get_ticks_msec() / 1000.0
+	hand_settle = maxf(hand_settle, now + (dealt * 0.07 + 0.3 if dealt > 0 else 0.22))
+
+## Where a pile lies on the screen: the middle of its well under the table.
+func _pile(which: String) -> Vector2:
+	return Vector2({"deck": 62.0, "discard": 172.0, "sleeve": 287.0}[which], H - 30)
+
+## The pile a card that left the hand went to; "" when it left the duel (a Manner, a spent copy).
+func _pile_of(c: Dictionary) -> String:
+	if b.gone.any(func(x): return is_same(x, c)): return ""
+	if b.sleeve.any(func(x): return is_same(x, c)): return "sleeve"
+	if b.draw_pile.any(func(x): return is_same(x, c)): return "deck"
+	return "discard"
+
+## Where a card coming into the hand starts: a spot an event left for it, the sleeve, or the deck.
+func _origin(c: Dictionary) -> Vector2:
+	for h in came_from:
+		if is_same(h[0], c): return h[1]
+	if pre_sleeve.any(func(x): return is_same(x, c)): return _pile("sleeve")
+	return _pile("deck")
+
+## A new card in the hand: it rises out of its pile small and tilted and opens out into its place, one after another.
+func _deal(node: Control, k: int) -> void:
+	var home := node.position
+	var rot := node.rotation
+	var a := node.modulate.a
+	node.position = _origin(node.get_meta("card")) - node.pivot_offset
+	node.scale = Vector2(0.3, 0.3)
+	node.rotation = -0.45
+	node.modulate.a = 0.0
+	var d := k * 0.07
+	var tw := node.create_tween().set_parallel()
+	tw.tween_callback(main.sfx.bind("deal")).set_delay(d)
+	tw.tween_property(node, "modulate:a", a, 0.08).set_delay(d)
+	tw.tween_property(node, "position", home, 0.32).set_delay(d).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	tw.tween_property(node, "scale", Vector2.ONE, 0.34).set_delay(d).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tw.tween_property(node, "rotation", rot, 0.32).set_delay(d).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+
+## A card turned over where it lies: the old side narrows to an edge, the new one opens out of it.
+func _turn_over(node: Control, old: Control) -> void:
+	old.reparent(fx_layer)
+	old.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	old.position = node.position
+	old.rotation = node.rotation
+	var to := old.create_tween()
+	to.tween_property(old, "scale:x", 0.0, 0.09).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
+	to.tween_callback(old.queue_free)
+	node.scale.x = 0.0
+	var tn := node.create_tween()
+	tn.tween_interval(0.09)
+	tn.tween_property(node, "scale:x", 1.0, 0.12).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+
+## A card leaving the table: it shrinks into the well of its pile and fades there, or rises and fades when it leaves the duel.
+func _send(node: Control, to: String, delay := 0.0, dur := 0.3) -> void:
+	if node.get_parent() != fx_layer: node.reparent(fx_layer)
+	node.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var tw := node.create_tween()
+	if delay > 0: tw.tween_interval(delay)
+	if to == "":
+		tw.tween_property(node, "position:y", node.position.y - 70, dur).set_ease(Tween.EASE_OUT)
+		tw.parallel().tween_property(node, "modulate:a", 0.0, dur)
+	else:
+		tw.tween_property(node, "position", _pile(to) - node.pivot_offset, dur).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
+		tw.parallel().tween_property(node, "scale", Vector2(0.26, 0.26), dur).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
+		tw.parallel().tween_property(node, "rotation", randf_range(-0.3, 0.3), dur)
+		tw.parallel().tween_property(node, "modulate:a", 0.0, dur * 0.35).set_delay(dur * 0.65)
+	tw.tween_callback(node.queue_free)
+
+## The card in the hand that shows this card, if it is still there.
+func _hand_node(c: Dictionary) -> Control:
+	for ch in hand_layer.get_children():
+		if not ch.is_queued_for_deletion() and ch.has_meta("card") and is_same(ch.get_meta("card"), c): return ch
+	return null
+
+## A small card back, for the cards that move between the piles unseen.
+func _back(k: float) -> Control:
+	var r := Control.new()
+	r.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	r.size = Card.BASE * k
+	r.pivot_offset = r.size / 2
+	var f := UI.image("ui/card_face.png", r.size)
+	f.stretch_mode = TextureRect.STRETCH_SCALE
+	r.add_child(f)
+	var px := 70.0 * k
+	UI.place(r, UI.icon("seal_mask", px), (r.size - Vector2(px, px)) / 2)
+	return r
+
+## The discard shuffled back into the deck: a handful of backs arc from one well to the other.
+func _shuffle_fx() -> void:
+	main.sfx("shuffle")
+	var from := _pile("discard")
+	var to := _pile("deck")
+	for k in 7:
+		var bk := _back(0.3)
+		fx_layer.add_child(bk)
+		bk.position = from - bk.size / 2
+		bk.rotation = randf_range(-0.3, 0.3)
+		bk.modulate.a = 0.0
+		var lift := randf_range(50, 80)
+		var tw := bk.create_tween()
+		tw.tween_interval(k * 0.04)
+		tw.tween_property(bk, "modulate:a", 1.0, 0.04)
+		tw.tween_method(func(t: float):
+			bk.position = from.lerp(to, t) - bk.size / 2 + Vector2(0, -sin(t * PI) * lift)
+			bk.rotation = lerpf(-0.3, 0.3, t), 0.0, 1.0, 0.26).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+		tw.tween_property(bk, "modulate:a", 0.0, 0.06)
+		tw.tween_callback(bk.queue_free)
+	await _wait(0.42)
 
 func _refresh_bottom() -> void:
 	for ch in bottom.get_children(): ch.queue_free()
@@ -673,6 +825,13 @@ func _well(pos: Vector2, w: float, icon: String, value: String, cap: String, cb:
 	UI.place(btn, UI.label(cap, 10, UI.GOLD), Vector2((w - cw) / 2, -9), Vector2(cw, 16))
 	for ch in btn.get_children(): ch.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	btn.pressed.connect(cb)
+	# a pile that grew or shrank gives a small bump, as the cards land in it
+	if well_n.has(icon) and well_n[icon] != value:
+		btn.pivot_offset = Vector2(w, 44) / 2
+		var tw := btn.create_tween()
+		tw.tween_property(btn, "scale", Vector2(1.12, 1.12), 0.08).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+		tw.tween_property(btn, "scale", Vector2.ONE, 0.16).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	well_n[icon] = value
 
 # ---------- cards in hand ----------
 
@@ -813,11 +972,13 @@ func _clear_target(redraw := true) -> void:
 	if redraw: refresh()
 
 # ---------- the first lesson ----------
-# Steps: 0 guests, 1 health and poise, 2 two sides, 3 beats, 4 play a card, 5 discard,
-# 6 play the other side, 7 flair, 8 end the turn, 9 sleeve, 10 help. -1 = no lesson.
+# Steps in the order they come: 0 guests, 2 two sides, 3 beats, 4 play a card, 5 discard, 6 play the other side,
+# 7 flair, 8 the blow and guard, 11 end the turn, 9 tuck a card into the sleeve, 10 help. -1 = no lesson.
+# Step 1, health and poise, waits for the first hit on a guest's poise and then returns to the step it interrupted.
 
 var tut := -1
 var tut_node: Control
+var tut_resume := -1
 
 func tutor_start() -> void:
 	tut = 0
@@ -862,12 +1023,12 @@ func _tutor() -> void:
 	if tut < 0 or done: return
 	var skip := tutor_end
 	match tut:
-		0: tut_node = main.coach(_foes_rect(), UI.t("Это гости бала. Табличка над головой – что гость сделает, когда вы закончите ход. Значки непонятны? Нажмите на табличку – там написано словами.", "These are the guests of the ball. The plate above each head shows what the guest will do when you end your turn. Icons unclear? Tap the plate – it is spelled out in words."), "tap", _tut_next.bind(1), skip)
-		1: tut_node = main.coach(_info_rect(), UI.t("Красная полоса – здоровье гостя, светлая под ней – спесь. Пока спесь есть, гость держит личину. Собьёте её до нуля – личина слетит: гость пропустит ход, а урон по нему вырастет в полтора раза.", "The red bar is the guest's health, the pale one under it is Poise. While Poise holds, the guest keeps the guise. Break it to zero and the guise flies off: the guest loses a turn and takes half as much damage again."), "tap", _tut_next.bind(2), skip)
-		2: tut_node = main.coach(_hand_rect(), UI.t("Это ваши карты. У каждой две стороны: светлая – Маска, тёмная – Лицо. Играется та, что сверху. Маска надёжнее, Лицо резче и лучше сбивает спесь.", "These are your cards. Each has two sides: the light one is a Mask, the dark one a Face. The side on top is the one that plays. A Mask is steadier, a Face is sharper and better at breaking Poise."), "tap", _tut_next.bind(3), skip)
+		0: tut_node = main.coach(_foes_rect(), UI.t("Это гости бала. Табличка над головой – что гость сделает, когда вы закончите ход. Значки непонятны? Нажмите на табличку – там написано словами.", "These are the guests of the ball. The plate above each head shows what the guest will do when you end your turn. Icons unclear? Tap the plate – it is spelled out in words."), "tap", _tut_next.bind(2), skip)
+		1: tut_node = main.coach(_info_rect(), UI.t("Видите, светлая полоса под здоровьем стала короче? Это спесь гостя. Пока она есть, гость держит личину. Собьёте её до нуля – личина слетит: гость пропустит ход, а урон по нему вырастет в полтора раза. Лучше всего спесь сбивают Лица.", "See the pale bar under the health get shorter? That is the guest's Poise. While it holds, the guest keeps the guise. Break it to zero and the guise flies off: the guest loses a turn and takes half as much damage again. Faces break Poise best."), "tap", _tut_next.bind(tut_resume), skip)
+		2: tut_node = main.coach(_hand_rect(), UI.t("Это ваши карты. У каждой две стороны: светлая – Маска, тёмная – Лицо. Играется та, что сверху. Маска надёжнее, Лицо резче.", "These are your cards. Each has two sides: the light one is a Mask, the dark one a Face. The side on top is the one that plays. A Mask is steadier, a Face is sharper."), "tap", _tut_next.bind(3), skip)
 		3: tut_node = main.coach(Rect2(436, table_y + 10, 96, 72), UI.t("Цифра в кружке на карте – её цена в тактах. Каждый ход у вас 3 такта.", "The number in the circle on a card is its cost in beats. Every turn you have 3 beats."), "tap", _tut_next.bind(4), skip)
 		4: tut_node = main.coach(_hand_rect(), UI.t("Сыграйте карту: перетащите её на гостя или нажмите на неё и выберите «Сыграть».", "Play a card: drag it onto a guest, or tap it and choose «Play»."), "do", Callable(), skip)
-		5: tut_node = main.coach(Rect2(102, H - 52, 86, 44), UI.t("Сыгранная карта легла в сброс – уже перевёрнутой. Когда колода кончится, сброс перемешается, и эта карта придёт другой стороной.", "The card you played went to the discard, already flipped. When the deck runs out the discard is shuffled in, and this card comes back on its other side."), "tap", _tut_next.bind(6), skip)
+		5: tut_node = main.coach(Rect2(120, H - 52, 104, 44), UI.t("Сыгранная карта легла в сброс – уже перевёрнутой. Когда колода кончится, сброс перемешается, и эта карта придёт другой стороной.", "The card you played went to the discard, already flipped. When the deck runs out the discard is shuffled in, and this card comes back on its other side."), "tap", _tut_next.bind(6), skip)
 		6:
 			var want: int = 1 - b.last_side
 			var ready: bool = b.hand.any(func(c): return b.side_played(c) == want and b.can_play(c))
@@ -883,36 +1044,60 @@ func _tutor() -> void:
 				return
 			tut_node = main.coach(_hand_rect(), text, "do", Callable(), skip)
 		7: tut_node = main.coach(Rect2(272, table_y + 10, 160, 72), UI.t("Кураж! Все числа на картах выросли на четверть, и каждая новая смена стороны добавит ещё. В конце хода Кураж сгорает – чередуйте, пока есть такты.", "Flair! Every number on your cards grew by a quarter, and each new change of side adds more. Flair burns out at the end of the turn – keep alternating while you have beats."), "tap", _tut_next.bind(8), skip)
-		8: tut_node = main.coach(Rect2(352, H - 54, 178, 48), UI.t("На табло под щитом – сколько ударят гости. Защита с карт гасит удар. Любую ячейку табло можно нажать – она объяснит себя. Когда такты кончатся или играть нечем – нажмите «Конец хода».", "On the board under the shield: how hard the guests will hit. Block from your cards soaks it up. Tap any well of the board and it explains itself. When the beats run out or nothing is left to play, press «End turn»."), "do", Callable(), skip)
-		9: tut_node = main.coach(Rect2(194, H - 52, 150, 44), UI.t("Новый ход – новые карты и снова 3 такта. Ещё приём: одну карту в ход можно спрятать в рукав, она дождётся следующего хода.", "A new turn: new cards and 3 beats again. One more trick: once a turn you may tuck a card into your sleeve, and it waits for your next turn."), "tap", _tut_next.bind(10), skip)
-		10: tut_node = main.coach(Rect2(406, UI.top + 3, 40, 38), UI.t("Нажмите на гостя – узнаете, что он задумал. «?» напомнит правила. Дальше – сами. Удачного бала!", "Tap a guest to learn what it is plotting. «?» recalls the rules. The rest is yours. Enjoy the ball!"), "tap", tutor_end, Callable())
+		8: tut_node = main.coach(Rect2(150, table_y + 10, 118, 72), UI.t("Здесь ваша защита, а под щитом – сколько ударят гости и сколько пройдёт сквозь защиту. Защиту дают карты; к следующему ходу она сгорает. Любую ячейку табло можно нажать – она объяснит себя.", "This is your guard, and under the shield: how hard the guests will hit and how much gets through. Cards give guard; it is gone by your next turn. Tap any well of the board and it explains itself."), "tap", _tut_next.bind(11), skip)
+		11: tut_node = main.coach(Rect2(352, H - 54, 178, 48), UI.t("Когда такты кончатся или играть нечем – нажмите «Конец хода».", "When the beats run out or nothing is left to play, press «End turn»."), "do", Callable(), skip)
+		9: tut_node = main.coach(_hand_rect(), UI.t("Новый ход – новые карты и снова 3 такта. Ещё приём: спрячьте любую карту в рукав – нажмите на неё и выберите «В рукав». Она дождётся следующего хода.", "A new turn: new cards and 3 beats again. One more trick: tuck any card into your sleeve – tap it and choose «To sleeve». It waits for your next turn."), "do", Callable(), skip)
+		10:
+			var kept := UI.t("Карта ждёт вас в рукаве. ", "The card waits in your sleeve. ") if not b.sleeve.is_empty() else ""
+			tut_node = main.coach(Rect2(368, UI.top + 5, 36, 34), kept + UI.t("Нажмите на гостя – узнаете, что он задумал. «?» напомнит правила. Дальше – сами. Удачного бала!", "Tap a guest to learn what it is plotting. «?» recalls the rules. The rest is yours. Enjoy the ball!"), "tap", tutor_end, Callable())
+
+const POISE_TIP := ["Светлая полоса под здоровьем гостя – его спесь. Пока она есть, гость держит личину. Собьёте её до нуля – личина слетит: гость пропустит ход, а урон по нему вырастет в полтора раза. Лучше всего спесь сбивают Лица.",
+	"The pale bar under a guest's health is its Poise. While it holds, the guest keeps the guise. Break it to zero and the guise flies off: the guest loses a turn and takes half as much damage again. Faces break Poise best."]
 
 ## Moves the lesson on after an action, and explains things the first time they happen.
 func _after_events(evs: Array) -> void:
+	var types := evs.map(func(e): return e.t)
 	for e in evs:
 		match e.t:
 			"unmask": main.tip("unmask", UI.t("Личина слетела! Этот ход гость пропустит, а урон по нему – в полтора раза больше. Бейте, пока он открыт.", "The guise is off! The guest loses this turn and takes half as much damage again. Strike while it is open."))
 			"summon_crew", "summon": if not b.crew.is_empty(): main.tip("crew", TX.gloss("crew"))
 			"shards": main.tip("shard", TX.gloss("shard"))
-	if tut < 0 or done: return
-	var types := evs.map(func(e): return e.t)
+	# Poise is explained when it first drops; during the lesson the host breaks off for it and then goes on
+	var poise_new: bool = "poise" in types and not "unmask" in types and not "poise" in main.Meta.d.get("tips", [])
+	if tut < 0 or done:
+		if poise_new: main.tip("poise", UI.t(POISE_TIP[0], POISE_TIP[1]))
+		return
+	var nxt := -1
 	match tut:
-		4: if "play" in types: _tut_next(5)
-		6:
-			if "cour" in types: _tut_next(7)
-			else: _tutor()
-		8: if "foes" in types: _tut_next(9)
+		4: if "play" in types: nxt = 5
+		6: if "cour" in types: nxt = 7
+		11: if "foes" in types: nxt = 9
+		9: if "tuck" in types or "foes" in types: nxt = 10
+	if poise_new and tut != 1:
+		if not main.Meta.d.has("tips"): main.Meta.d.tips = []
+		main.Meta.d.tips.append("poise")
+		main.Meta.save()
+		tut_resume = nxt if nxt >= 0 else tut
+		_tut_next(1)
+	elif nxt >= 0: _tut_next(nxt)
+	elif tut == 6: _tutor()
 
 # ---------- actions and their animation ----------
 
 func _act(what: Callable) -> void:
 	if busy or done: return
 	busy = true
+	pre_sleeve = b.sleeve.duplicate()
 	what.call()
 	var evs: Array = b.take()
 	await _animate(evs)
 	shown_hp = b.p.hp
 	refresh()
+	came_from = []
+	pre_sleeve = []
+	# let the dealt cards land before the hand takes taps again
+	var left := hand_settle - Time.get_ticks_msec() / 1000.0
+	if left > 0: await _wait(minf(left, 0.6))
 	busy = false
 	if b.result == "": _after_events(evs)
 	if b.result != "" and not done:
@@ -934,6 +1119,10 @@ func _animate(evs: Array) -> void:
 		match e.t:
 			"play":
 				main.sfx("card")
+				var src := _hand_node(e.card)
+				if src != null:
+					await _play_fx(src, e.card)
+					continue
 				var view: Dictionary = e.card.duplicate()
 				view.face = e.side == 1
 				var ghost := Card.make(view, 1.0)
@@ -998,8 +1187,10 @@ func _animate(evs: Array) -> void:
 				main.sfx("die")
 				var nd4: Dictionary = foe_nodes[_foe_i(e.foe)]
 				nd4.gone = true
-				var twd := create_tween()
-				twd.tween_property(nd4.root, "modulate:a", 0.0, 0.4)
+				var twd := create_tween().set_parallel()
+				twd.tween_property(nd4.root, "modulate:a", 0.0, 0.45)
+				nd4.spr.pivot_offset = Vector2(nd4.w / 2, nd4.h)
+				twd.tween_property(nd4.spr, "scale", Vector2(1.08, 0.82), 0.45).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
 				await _wait(0.2)
 			"block":
 				if e.n > 0: _pop(Vector2(210, table_y + 34), "+%d" % e.n, Color(0.75, 0.88, 0.95), 20)
@@ -1027,8 +1218,16 @@ func _animate(evs: Array) -> void:
 					_pop(Vector2(215, table_y + 40), UI.t("отбито", "blocked"), UI.PAPER, 18)
 				await _wait(0.26)
 			"foes":
-				for ch in hand_layer.get_children(): ch.queue_free()
-				await _wait(0.25)
+				# the hand goes to the discard, card after card; a sealed card stays
+				var k := 0
+				for ch in hand_layer.get_children():
+					if ch.is_queued_for_deletion() or not ch.has_meta("card"): continue
+					var hc: Dictionary = ch.get_meta("card")
+					if hc.get("ed", "") == "seal" and b.hand.any(func(x): return is_same(x, hc)): continue
+					_send(ch, "" if b.gone.any(func(x): return is_same(x, hc)) else "discard", k * 0.045, 0.28)
+					k += 1
+				if k > 0: main.sfx("card")
+				await _wait(0.22 + k * 0.045)
 			"act":
 				await _wait(0.1)
 			"stunned":
@@ -1091,11 +1290,13 @@ func _animate(evs: Array) -> void:
 				await _wait(0.15)
 			"mirror":
 				main.sfx("flip")
+				came_from.append([e.card, Vector2(270, H * 0.34 + Card.BASE.y)])
 				_pop(Vector2(270, H - 250), UI.t("зеркальная копия", "a mirror copy"), Color(0.8, 0.92, 0.95), 19)
 				await _wait(0.15)
 			"cameo":
 				_pop(Vector2(270, H - 250), UI.t("камея: карта осталась в руке", "cameo: the card stays in hand"), UI.GOLD, 16)
 			"fetch":
+				came_from.append([e.card, _pile("discard")])
 				_pop(Vector2(150, H - 120), UI.t("из сброса: %s", "from discard: %s") % UI.name_of(D.cards[e.card.id]), UI.IVORY, 16)
 				await _wait(0.12)
 			"seek":
@@ -1125,11 +1326,57 @@ func _animate(evs: Array) -> void:
 			"status":
 				if e.foe is Dictionary and e.foe.has("id"): _refresh_foe(_foe_i(e.foe))
 			"shuffle":
-				main.sfx("flip")
+				await _shuffle_fx()
 			"turn":
-				if e.n > 1: await _wait(0.15)
+				if e.n > 1:
+					_turn_sign(e.n)
+					await _wait(0.15)
 			"end":
 				if e.result == "win": main.sfx("win")
+
+## A played card: from where it lay (or where the finger dropped it) it rises to the middle of the table at full size,
+## holds there a beat while it works, then goes to its pile: the discard, or out of the duel.
+func _play_fx(src: Control, c: Dictionary) -> void:
+	_unlift()
+	for ch in hand_layer.get_children():
+		if ch != src: ch.modulate.a = 0.55
+	src.reparent(fx_layer)
+	src.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	src.z_index = 60
+	src.modulate = Color.WHITE
+	var stage := Vector2(270, H * 0.34 + Card.BASE.y)
+	var k := 1.12 / HAND_K
+	var to := _pile_of(c)
+	if b.hand.any(func(x): return is_same(x, c)):
+		# back to the hand at once (a cameo): it comes down from the middle of the table
+		came_from.append([c, stage])
+		to = ""
+	var tw := src.create_tween()
+	tw.tween_property(src, "position", stage - src.pivot_offset, 0.2).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	tw.parallel().tween_property(src, "scale", Vector2(k, k), 0.22).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tw.parallel().tween_property(src, "rotation", 0.0, 0.2)
+	tw.tween_interval(0.24)
+	tw.tween_callback(func(): _send(src, to, 0.0, 0.3))
+	await _wait(0.22)
+
+## A new turn: its number on a ribbon over the table.
+func _turn_sign(n: int) -> void:
+	var r := Control.new()
+	r.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	r.size = Vector2(240, 46)
+	r.pivot_offset = r.size / 2
+	r.position = Vector2(150, table_y - 70)
+	UI.place(r, UI.ribbon(), Vector2.ZERO, r.size)
+	UI.place(r, UI.label(UI.t("Ход %d", "Turn %d") % n, 20, UI.INK, true), Vector2(0, 7), Vector2(240, 30))
+	for ch in r.get_children(): ch.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	fx_layer.add_child(r)
+	r.modulate.a = 0.0
+	var tw := r.create_tween()
+	tw.tween_property(r, "modulate:a", 1.0, 0.12)
+	tw.parallel().tween_property(r, "scale", Vector2.ONE, 0.2).from(Vector2(0.6, 0.6)).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tw.tween_interval(0.6)
+	tw.tween_property(r, "modulate:a", 0.0, 0.3)
+	tw.tween_callback(r.queue_free)
 
 func _pop(at: Vector2, text: String, color: Color, fs: int) -> void:
 	var l := UI.label(text, fs, color, true)

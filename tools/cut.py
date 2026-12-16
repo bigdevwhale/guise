@@ -151,6 +151,14 @@ def scenes():
         im.resize((w, int(im.height * w / im.width)), Image.LANCZOS).save(out / f"{src.stem}.jpg", quality=88)
 
 
+def splash():
+    """The boot splash: art/splash.png, 720 wide; its flat edge is application/boot_splash/bg_color."""
+    src = SHEETS / "splash.png"
+    if src.exists():
+        im = Image.open(src).convert("RGB")
+        im.resize((720, round(im.height * 720 / im.width)), Image.LANCZOS).save(ROOT / "art" / "splash.png")
+
+
 KIT = {"kit_0": (2, 3, [("btn_ivory", 72), ("btn_teal", 72), ("btn_rose", 72), ("ribbon", 72), ("wood_wide", 96), ("oval", 64)]),
        "kit_btn": (2, 2, [("btn_grand", 96), ("btn_grand_teal", 96), ("btn_round", 96), ("well", 64)]),
        "kit_card": (3, 2, [("lbl_mask", 48), ("lbl_face", 48), ("lbl_nf", 48), ("title_mask", 64), ("title_face", 64), ("lbl_type", 40)]),
@@ -202,6 +210,7 @@ def main():
     for n, ids in enumerate(FOES):
         grid(f"bare_{n}", 3, 2, [f"{i}_bare" for i in ids], ROOT / "art" / "foes", 420)
     scenes()
+    splash()
     print("done")
 
 

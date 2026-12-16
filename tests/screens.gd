@@ -50,6 +50,14 @@ func talk() -> void:
 	for i in 6:
 		if not (await press("Дальше") or await press("Ясно")): break
 
+## Reads the lesson's explaining steps (the ones with «Next») until it asks for an action or ends.
+func lesson(v, tag: String) -> void:
+	var k := 0
+	while v.tut in [1, 5, 7, 8, 10] and k < 6:
+		await shot("%s-%d" % [tag, k])
+		await press("Дальше")
+		k += 1
+
 func close_overlays() -> void:
 	for o in main.overlays.get_children(): o.queue_free()
 	await frames(2)
@@ -155,7 +163,7 @@ func duel(kind: String, fresh: bool) -> void:
 	var b = v.b
 	var night: int = main.run.night
 	if first:
-		for k in 4:
+		for k in 3:
 			await shot("tut-%d" % k)
 			await press("Дальше")
 		await shot("tut-play")
@@ -163,26 +171,25 @@ func duel(kind: String, fresh: bool) -> void:
 			if b.can_play(b.hand[i]):
 				await v._act(func(): b.play(i, 0))
 				break
-		await shot("tut-discard")
-		await press("Дальше")
+		await lesson(v, "tut-discard")
 		await shot("tut-other-side")
 		var want: int = 1 - b.last_side
-		for i in b.hand.size():
-			if b.side_played(b.hand[i]) != want and b.flips_left > 0:
-				await v._act(func(): b.free_flip(i))
-				break
+		if not b.hand.any(func(c): return b.side_played(c) == want):
+			for i in b.hand.size():
+				if not main.D.cards[b.hand[i].id].nf and b.flips_left > 0:
+					await v._act(func(): b.free_flip(i))
+					break
 		for i in b.hand.size():
 			if b.side_played(b.hand[i]) == want and b.can_play(b.hand[i]):
 				await v._act(func(): b.play(i, 0))
 				break
-		await shot("tut-flair")
-		await press("Дальше")
+		await lesson(v, "tut-flair")
 		await shot("tut-end")
 		await v._act(func(): b.end_turn())
+		await lesson(v, "tut-poise")
 		await shot("tut-sleeve")
-		await press("Дальше")
-		await shot("tut-help")
-		await press("Дальше")
+		await v._act(func(): b.tuck(0))
+		await lesson(v, "tut-help")
 		await talk()
 		await shot("battle-start")
 		v._tap_card(0)

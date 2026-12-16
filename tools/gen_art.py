@@ -534,7 +534,18 @@ def jobs():
         out[f"frames_{h}"] = (frames_prompt(h), OUT / "frames.png")
     for k, v in SCENES.items():
         out[k] = (HEAD + REF + "Image: " + v + "\n\n" + STYLE if k in ("host", "frames") else scene_prompt(v), True)
+    out["splash"] = (HEAD + REF + "Image: " + SPLASH + "\n\n" + STYLE, True)
     return out
+
+
+# The boot splash: one emblem centred on a flat field, so the engine can show it on any screen
+# with the same colour round it (application/boot_splash/bg_color).
+SPLASH = ("the boot splash emblem of a masquerade card game about masks with two sides. In the exact centre, a single ivory "
+          "carnival half-mask seen straight from the front, perfectly symmetrical, with two dusty-rose silk ribbons hanging and curling "
+          "gently below it, and a thin old-gold engraved oval wreath of simple laurel leaves around the mask. The left half of the mask "
+          "is lit warm by candle light, the right half lies in cool teal shadow. The emblem takes about the middle 55% of the width. "
+          "Everything around the emblem is an even, flat, plain deep night-teal field (#13262B) with only the faint paper grain, "
+          "no scenery, no vignette, no frame at the edges, so the image can be extended by a flat colour. Portrait 9:16.")
 
 
 JOBS = jobs()

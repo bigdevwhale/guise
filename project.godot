@@ -7,9 +7,12 @@ config/name="Guise"
 config/name_localized={
 "ru": "Личина"
 }
-config/version="1.0.4"
+config/version="1.0.5"
 config/quit_on_go_back=false
 config/icon="res://icon.png"
+boot_splash/bg_color=Color(0.0627451, 0.156863, 0.172549, 1)
+boot_splash/stretch_mode=1
+boot_splash/image="res://art/splash.png"
 run/main_scene="res://game/main.tscn"
 config/use_custom_user_dir=true
 config/custom_user_dir_name="Guise"

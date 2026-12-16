@@ -85,6 +85,14 @@ jobs:
             echo "GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD=$SIGNING_STORE_PASSWORD" >> "$GITHUB_ENV"
           fi
 
+      - name: Android build template (launch screen without the icon)
+        run: |
+          rm -rf android && mkdir -p android/build
+          unzip -q ~/.local/share/godot/export_templates/${GODOT_VERSION}.stable/android_source.zip -d android/build
+          printf '%s.stable' "$GODOT_VERSION" > android/.build_version
+          touch android/build/.gdignore
+          python3 tools/android_splash.py
+
       - name: Import the project
         run: timeout 900 "$GODOT" --headless --path . --import || true
 

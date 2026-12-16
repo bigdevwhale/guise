@@ -6,6 +6,20 @@ line "<!-- tg", then 2-4 short lines in Russian for users (what is new, what is 
 then close it like any HTML comment. The release notes carry it, and the chat bot posts those lines.
 -->
 
+## [1.0.5] - 2026-12-16
+
+- A new launch screen: an ivory mask in a laurel wreath on the night-teal of the game. The app icon no longer flashes in the middle of the screen before it.
+- Cards move like cards: a new hand is dealt from the deck one card after another, a played card rises to the middle of the table and then goes to the discard, the hand goes to the discard at the end of the turn, a tucked card flies to the sleeve, a flipped card turns over where it lies, and the rest of the hand slides into place. The discard shuffled into the deck flies across, the piles bump as cards land, and each new turn is announced on a ribbon. New sounds for dealing and shuffling.
+- The first lesson is shorter at the start and asks for more doing: Poise is explained the first time you knock some off a guest, guard and the end of the turn are two separate steps, and you tuck a card into the sleeve yourself. The highlights on the discard, the sleeve and «?» now sit where they should, and the Composure hint is half as long.
+- Before your first night, «A new night» is highlighted in the Palazzo; the prologue can be skipped from a button next to «Next».
+- The "choose a card" prompt is no longer covered by the cards' side tabs.
+
+<!-- tg
+«Личина» 1.0.5: новая заставка, и перед ней больше не мелькает иконка.
+Карты ожили: раздаются из колоды, сыгранная выходит на середину стола и уходит в сброс, перевёрнутая поворачивается на месте, колода тасуется на глазах.
+Обучение короче в начале и больше даёт делать самому; спесь объясняется, когда вы впервые её собьёте.
+-->
+
 ## [1.0.4] - 2026-12-15
 
 - On the House choice screen, tapping the memento opens the card itself, both sides with their abilities; the button under it takes the card to the ball or leaves it behind.
