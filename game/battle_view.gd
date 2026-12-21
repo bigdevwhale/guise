@@ -315,8 +315,8 @@ func refresh() -> void:
 	_refresh_rule()
 	_refresh_seek()
 	if tut < 0 and not busy and b.result == "" and (b.comp >= 2 or b.hand.any(_counts_comp)):
-		main.tip("comp", UI.t("Менять стороны выгодно: растёт Кураж. А можно держать роль: несколько карт одной стороны подряд растят Выдержку, и раз в ход третья такая карта стоит на 1 такт меньше.\n\nКураж или Выдержка – решать вам в каждый ход. Подробнее – в «?».",
-			"Switching sides pays: Flair grows. Or stay in character: several cards on the same side in a row raise Composure, and once a turn the third such card costs 1 beat less.\n\nFlair or Composure – your call every turn. More under «?»."))
+		main.tip("comp", UI.t("Менять стороны выгодно: растёт Кураж. А можно держать роль: несколько карт одной стороны подряд растят Выдержку, и раз в ход третья такая карта стоит на 1 такт меньше.\n\nКураж или Выдержка – решать вам в каждый ход. Подробнее – в правилах, под шестерёнкой.",
+			"Switching sides pays: Flair grows. Or stay in character: several cards on the same side in a row raise Composure, and once a turn the third such card costs 1 beat less.\n\nFlair or Composure – your call every turn. More in the rules, under the gear."))
 
 func _counts_comp(c: Dictionary) -> bool:
 	return "comp" in TX.keywords(D.side_of(c)) or (not D.cards[c.id].nf and "comp" in TX.keywords(D.other_side(c)))
@@ -1049,7 +1049,7 @@ func _tutor() -> void:
 		9: tut_node = main.coach(_hand_rect(), UI.t("Новый ход – новые карты и снова 3 такта. Ещё приём: спрячьте любую карту в рукав – нажмите на неё и выберите «В рукав». Она дождётся следующего хода.", "A new turn: new cards and 3 beats again. One more trick: tuck any card into your sleeve – tap it and choose «To sleeve». It waits for your next turn."), "do", Callable(), skip)
 		10:
 			var kept := UI.t("Карта ждёт вас в рукаве. ", "The card waits in your sleeve. ") if not b.sleeve.is_empty() else ""
-			tut_node = main.coach(Rect2(368, UI.top + 5, 36, 34), kept + UI.t("Нажмите на гостя – узнаете, что он задумал. «?» напомнит правила. Дальше – сами. Удачного бала!", "Tap a guest to learn what it is plotting. «?» recalls the rules. The rest is yours. Enjoy the ball!"), "tap", tutor_end, Callable())
+			tut_node = main.coach(Rect2(368, UI.top + 5, 36, 34), kept + UI.t("Нажмите на гостя – узнаете, что он задумал. Шестерёнка вверху – настройки и правила. Дальше – сами. Удачного бала!", "Tap a guest to learn what it is plotting. The gear up top holds the settings and the rules. The rest is yours. Enjoy the ball!"), "tap", tutor_end, Callable())
 
 const POISE_TIP := ["Светлая полоса под здоровьем гостя – его спесь. Пока она есть, гость держит личину. Собьёте её до нуля – личина слетит: гость пропустит ход, а урон по нему вырастет в полтора раза. Лучше всего спесь сбивают Лица.",
 	"The pale bar under a guest's health is its Poise. While it holds, the guest keeps the guise. Break it to zero and the guise flies off: the guest loses a turn and takes half as much damage again. Faces break Poise best."]

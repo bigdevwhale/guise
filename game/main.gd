@@ -261,6 +261,7 @@ func _prologue_page(i: int, then: Callable) -> void:
 func palazzo() -> void:
 	var s := _swap()
 	back_cb = title
+	s.set_meta("palazzo", true)
 	UI.backdrop(s, "bg/bg_palazzo.jpg", 0.35)
 	music.play("title")
 	heading(s, UI.t("Палаццо", "The Palazzo"), UI.top + 24)
@@ -289,30 +290,61 @@ func palazzo() -> void:
 		var tw := ring.create_tween().set_loops()
 		tw.tween_property(ring, "modulate:a", 0.45, 0.7).set_trans(Tween.TRANS_SINE)
 		tw.tween_property(ring, "modulate:a", 1.0, 0.7).set_trans(Tween.TRANS_SINE)
-	# back on the left, alone; the small duties as round brass seals on the right
+	# back on the left, settings on the right: prologue, lesson, music, sound and language live there
 	UI.place(s, UI.round_button("back", UI.t("Назад", "Back"), title, 62), Vector2(10, H - 96))
-	var duties := [
-		["scroll", UI.t("Вступление", "Prologue"), func(): prologue(palazzo)],
-		["owl", UI.t("Обучение", "Lesson"), func():
+	UI.place(s, UI.round_button("gear", UI.t("Настройки", "Settings"), settings, 62), Vector2(540 - 10 - 98, H - 96))
+
+## The settings window. In the Palazzo it also replays the prologue and the lesson and switches the language;
+## during a ball it can take you back to the menu (the ball is saved).
+func settings() -> void:
+	var in_run: bool = run != null and not run.dead and not run.won and screen != null and not screen.get_meta("palazzo", false)
+	var o := _overlay(0.75)
+	var rows := []
+	rows.append([UI.t("Музыка: ", "Music: ") + (UI.t("вкл", "on") if Meta.d.get("music", true) else UI.t("выкл", "off")), func():
+		Meta.d.music = not Meta.d.get("music", true)
+		Meta.save()
+		music.set_enabled(Meta.d.music and not OS.has_environment("GUISE_MUTE"))
+		o.queue_free()
+		settings(), "gold" if Meta.d.get("music", true) else "dark"])
+	rows.append([UI.t("Звуки: ", "Sounds: ") + (UI.t("вкл", "on") if Meta.d.get("sound", true) else UI.t("выкл", "off")), func():
+		Meta.d.sound = not Meta.d.get("sound", true)
+		Meta.save()
+		o.queue_free()
+		settings(), "gold" if Meta.d.get("sound", true) else "dark"])
+	if in_run:
+		rows.append([UI.t("Правила", "Rules"), func():
+			o.queue_free()
+			rules(), "dark"])
+		rows.append([UI.t("Покинуть бал", "Leave the ball"), func():
+			o.queue_free()
+			_ask(UI.t("Покинуть бал?", "Leave the ball?"), UI.t("Бал сохранён – его можно продолжить из главного меню. Начатый бой тогда пойдёт заново.", "The ball is saved – you can continue it from the main menu. A duel in progress will start over."), UI.t("В меню", "To the menu"), title), "rose"])
+	else:
+		rows.append([UI.t("Язык: русский", "Language: English"), func():
+			UI.lang = "en" if UI.lang == "ru" else "ru"
+			Meta.d.lang = UI.lang
+			Meta.save()
+			palazzo()
+			settings(), "dark"])
+		rows.append([UI.t("Вступление", "Prologue"), func():
+			o.queue_free()
+			prologue(palazzo), "dark"])
+		rows.append([UI.t("Пройти обучение заново", "Replay the lesson"), func():
 			Meta.d.lesson = false
 			Meta.d.tips = []
 			Meta.save()
-			note(UI.t("Хорошо. В следующем бою Распорядитель снова всё покажет, а на карте, в лавке и на балконе подскажет заново.", "Very well. In your next duel the Master of Ceremonies will show you everything again, and the map, shop and balcony will get their hints back."))],
-		["beat", UI.t("Музыка", "Music"), func():
-			Meta.d.music = not Meta.d.get("music", true)
-			Meta.save()
-			music.set_enabled(Meta.d.music and not OS.has_environment("GUISE_MUTE"))
-			palazzo()],
-		["bell" if Meta.d.get("sound", true) else "bell_off", UI.t("Звук", "Sound"), func():
-			Meta.d.sound = not Meta.d.get("sound", true)
-			Meta.save()
-			palazzo()],
-	]
-	for i in duties.size():
-		var rb := UI.round_button(duties[i][0], duties[i][1], duties[i][2], 62)
-		# the metronome has no struck-through twin: music off greys it out instead
-		if duties[i][0] == "beat" and not Meta.d.get("music", true): rb.get_child(1).modulate = Color(1, 1, 1, 0.35)
-		UI.place(s, rb, Vector2(540 - 10 - (duties.size() - i) * 98, H - 96))
+			o.queue_free()
+			note(UI.t("Хорошо. В следующем бою Распорядитель снова всё покажет, а на карте, в лавке и на балконе подскажет заново.", "Very well. In your next duel the Master of Ceremonies will show you everything again, and the map, shop and balcony will get their hints back.")), "dark"])
+	var ph := 96.0 + rows.size() * 64 + 70
+	var y := (H - ph) / 2
+	var panel := UI.wood()
+	panel.mouse_filter = Control.MOUSE_FILTER_STOP
+	UI.place(o, panel, Vector2(50, y), Vector2(440, ph))
+	UI.place(o, UI.label(UI.t("Настройки", "Settings"), 26, UI.GOLD, true), Vector2(50, y + 24), Vector2(440, 36))
+	var ry := y + 80
+	for r in rows:
+		UI.place(o, UI.button(r[0], r[1], r[2], 19), Vector2(90, ry), Vector2(360, 54))
+		ry += 64
+	UI.place(o, UI.button(UI.t("Закрыть", "Close"), o.queue_free, "dark", 17), Vector2(170, ry + 6), Vector2(200, 46))
 
 func _new_night() -> void:
 	mode = "normal"
@@ -1327,8 +1359,12 @@ func top_bar(parent: Control, show_hp := true) -> void:
 			if e is InputEventMouseButton and e.pressed: sheet(UI.name_of(r), [["chest", r.tru if UI.lang == "ru" else r.ten]], "relics/%s.png" % id))
 		UI.place(parent, ic, Vector2(x, y + 6))
 		x += per
-	var help := UI.button("?", rules, "dark", 17)
-	UI.place(parent, help, Vector2(540 - 172, y + 5), Vector2(36, 34))
+	# the settings, the rules among them
+	var gear := UI.button("", settings, "dark", 14)
+	UI.place(parent, gear, Vector2(540 - 172, y + 5), Vector2(36, 34))
+	var gi := UI.icon("gear", 24)
+	gi.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	UI.place(gear, gi, Vector2(6, 5))
 	var db := UI.button(UI.t(" вся колода %d", " deck %d") % run.deck.size(), func(): card_list(UI.t("Ваша колода", "Your deck"), run.deck, true), "dark", 14)
 	db.icon = UI.tex("icons/deck.png")
 	db.expand_icon = true

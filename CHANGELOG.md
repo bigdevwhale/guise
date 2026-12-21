@@ -6,6 +6,16 @@ line "<!-- tg", then 2-4 short lines in Russian for users (what is new, what is 
 then close it like any HTML comment. The release notes carry it, and the chat bot posts those lines.
 -->
 
+## [1.0.7] - 2026-12-21
+
+- Settings, reachable during a ball: a gear in the top bar, where «?» used to be, opens music, sounds, the rules and «Leave the ball» (the ball is saved; a duel in progress starts over).
+- The Palazzo is tidier: the Prologue, Lesson, Music and Sound seals have moved into its Settings window, which also switches the language.
+
+<!-- tg
+«Личина» 1.0.7: настройки теперь под рукой и во время бала – шестерёнка вверху экрана, на месте «?». Там музыка, звуки, правила и выход в меню с сохранением.
+В Палаццо стало просторнее: вступление, обучение, музыка, звук и язык переехали в «Настройки».
+-->
+
 ## [1.0.6] - 2026-12-21
 
 - Music. The ball now has its own: a theme for the title screen and the Palazzo, one for each of the three nights (the Ballroom, the Theatre, the Mirror Pavilion), duels, dangerous guests and the hosts of the night, a dawn for the ending and a short farewell when the ball goes on without you. Tracks crossfade from screen to screen and play on in the shop, on the balcony and in encounters.
