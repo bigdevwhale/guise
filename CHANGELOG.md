@@ -6,6 +6,14 @@ line "<!-- tg", then 2-4 short lines in Russian for users (what is new, what is 
 then close it like any HTML comment. The release notes carry it, and the chat bot posts those lines.
 -->
 
+## [1.0.8] - 2026-12-21
+
+- Ready for Google Play: each release now also carries a signed Android App Bundle (Guise.aab) next to the APK. The game itself is unchanged.
+
+<!-- tg
+«Личина» 1.0.8: готовимся к Google Play. В самой игре ничего не изменилось, в релизе теперь есть сборка для магазина.
+-->
+
 ## [1.0.7] - 2026-12-21
 
 - Settings, reachable during a ball: a gear in the top bar, where «?» used to be, opens music, sounds, the rules and «Leave the ball» (the ball is saved; a duel in progress starts over).

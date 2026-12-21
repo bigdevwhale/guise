@@ -113,6 +113,16 @@ jobs:
           test -s dist/Guise.apk
           ls -la dist
 
+      - name: Export the AAB for Google Play
+        if: env.SIGNING_KEYSTORE_BASE64 != ''
+        run: |
+          # the same preset, switched from APK to an Android App Bundle
+          sed -i '/^gradle_build\/export_format=/d; s/^gradle_build\/use_gradle_build=true$/&\ngradle_build\/export_format=1/' export_presets.cfg
+          grep -E '^gradle_build/' export_presets.cfg
+          timeout 1200 "$GODOT" --headless --path . --export-release "Android" dist/Guise.aab
+          test -s dist/Guise.aab
+          ls -la dist
+
       - name: Release notes from CHANGELOG.md
         run: |
           awk -v v="${{ steps.v.outputs.name }}" 'index($0, "## [" v "]") == 1 {f=1; next} index($0, "## [") == 1 {f=0} f' CHANGELOG.md > dist/notes.md
@@ -125,4 +135,6 @@ jobs:
           tag_name: v${{ steps.v.outputs.name }}
           name: Guise v${{ steps.v.outputs.name }}
           body_path: dist/notes.md
-          files: dist/Guise.apk
+          files: |
+            dist/Guise.apk
+            dist/Guise.aab
