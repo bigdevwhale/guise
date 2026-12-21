@@ -7,7 +7,7 @@ const RUN_PATH := "user://run.json"
 
 static var d := {"lang": "ru", "runs": 0, "wins": 0, "circle": 0, "xp": {}, "tutorial": false, "lesson": false, "prologue": false, "intro": false,
 	"unlocked": ["h", "d", "g"], "best_night": 1, "notes": [], "endings": [], "seen_cards": [], "seen_foes": [], "seen_relics": [], "seen_bare": [],
-	"memento": {}, "use_memento": false, "daily": {}, "killer": "", "last_won": false, "sound": true, "speed": 1.0, "tips": []}
+	"memento": {}, "use_memento": false, "daily": {}, "killer": "", "last_won": false, "sound": true, "music": true, "speed": 1.0, "tips": []}
 
 static func load_meta() -> void:
 	if OS.has_environment("GUISE_NOSAVE") or not FileAccess.file_exists(PATH): return

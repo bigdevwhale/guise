@@ -9,6 +9,7 @@ const Card = preload("res://game/card.gd")
 const R = preload("res://game/run.gd")
 const BV = preload("res://game/battle_view.gd")
 const Meta = preload("res://game/meta.gd")
+const Music = preload("res://game/music.gd")
 
 const KIND := {
 	"fight": ["duel", "Дуэль", "Duel", "Обычный гость бала.", "An ordinary guest of the ball."],
@@ -19,12 +20,14 @@ const KIND := {
 	"boss": ["boss", "Хозяин ночи", "Host of the night", "", ""],
 }
 const NIGHT_BG := ["bg/bg_map.jpg", "bg/bg_map2.jpg", "bg/bg_map3.jpg"]
+const NIGHT_MUSIC := ["night1", "night2", "night3"]
 
 var run
 var screen: Control
 var overlays: Control
 var circle := 0
 var players := {}
+var music: Music
 var H := 960.0
 var shop_stock := {}
 var mode := "normal"          # normal | daily | custom
@@ -41,6 +44,9 @@ func _ready() -> void:
 	UI.lang = Meta.d.lang
 	UI.setup()
 	circle = int(Meta.d.circle)
+	music = Music.new()
+	music.enabled = Meta.d.get("music", true) and not OS.has_environment("GUISE_MUTE")
+	add_child(music)
 	await get_tree().process_frame
 	H = size.y
 	overlays = Control.new()
@@ -143,6 +149,7 @@ func say_line(arr: Array) -> String:
 func title() -> void:
 	var s := _swap()
 	UI.backdrop(s, "bg/bg_title.jpg", 0.05)
+	music.play("title")
 	var t := UI.label(UI.t("ЛИЧИНА", "GUISE"), 76, UI.GOLD, true)
 	t.add_theme_color_override("font_outline_color", Color(0.03, 0.05, 0.07))
 	t.add_theme_constant_override("outline_size", 10)
@@ -255,6 +262,7 @@ func palazzo() -> void:
 	var s := _swap()
 	back_cb = title
 	UI.backdrop(s, "bg/bg_palazzo.jpg", 0.35)
+	music.play("title")
 	heading(s, UI.t("Палаццо", "The Palazzo"), UI.top + 24)
 	var stats := UI.t("Ночей: %d · утро: %d · Круг: %d · записок: %d/12", "Nights: %d · dawns: %d · Circle: %d · notes: %d/12") % [Meta.d.runs, Meta.d.wins, Meta.d.circle, Meta.notes_count()]
 	UI.place(s, shadow_label(stats, 15), Vector2(0, UI.top + 84), Vector2(540, 22))
@@ -290,13 +298,21 @@ func palazzo() -> void:
 			Meta.d.tips = []
 			Meta.save()
 			note(UI.t("Хорошо. В следующем бою Распорядитель снова всё покажет, а на карте, в лавке и на балконе подскажет заново.", "Very well. In your next duel the Master of Ceremonies will show you everything again, and the map, shop and balcony will get their hints back."))],
+		["beat", UI.t("Музыка", "Music"), func():
+			Meta.d.music = not Meta.d.get("music", true)
+			Meta.save()
+			music.set_enabled(Meta.d.music and not OS.has_environment("GUISE_MUTE"))
+			palazzo()],
 		["bell" if Meta.d.get("sound", true) else "bell_off", UI.t("Звук", "Sound"), func():
 			Meta.d.sound = not Meta.d.get("sound", true)
 			Meta.save()
 			palazzo()],
 	]
 	for i in duties.size():
-		UI.place(s, UI.round_button(duties[i][0], duties[i][1], duties[i][2], 62), Vector2(540 - 10 - (duties.size() - i) * 98, H - 96))
+		var rb := UI.round_button(duties[i][0], duties[i][1], duties[i][2], 62)
+		# the metronome has no struck-through twin: music off greys it out instead
+		if duties[i][0] == "beat" and not Meta.d.get("music", true): rb.get_child(1).modulate = Color(1, 1, 1, 0.35)
+		UI.place(s, rb, Vector2(540 - 10 - (duties.size() - i) * 98, H - 96))
 
 func _new_night() -> void:
 	mode = "normal"
@@ -642,6 +658,7 @@ func night_intro() -> void:
 	var s := _swap()
 	var n: int = run.night
 	UI.backdrop(s, NIGHT_BG[n - 1], 0.5)
+	music.play(NIGHT_MUSIC[n - 1])
 	var nt: Dictionary = D.story.nights[n - 1]
 	heading(s, say_line([nt.title_ru, nt.title_en]), H * 0.28)
 	UI.place(s, shadow_label(say_line([nt.place_ru, nt.place_en]), 20, UI.IVORY, true), Vector2(0, H * 0.28 + 62), Vector2(540, 28))
@@ -1348,6 +1365,7 @@ func show_map() -> void:
 	var s := _swap()
 	back_cb = func(): _ask(UI.t("Покинуть бал?", "Leave the ball?"), UI.t("Бал сохранён – его можно продолжить из главного меню.", "The ball is saved – you can continue it from the main menu."), UI.t("В меню", "To the menu"), title)
 	UI.backdrop(s, NIGHT_BG[run.night - 1], 0.42)
+	music.play(NIGHT_MUSIC[run.night - 1])
 	var opts: Array = run.choices()
 	var next_row: int = run.row + 1
 	for r in R.ROWS:
@@ -1412,8 +1430,12 @@ func _enter(c: int) -> void:
 	_save(c)
 	sfx("card")
 	var kind: String = run.enter(c)
+	# A resumed duel goes straight from the title theme to combat.
+	if kind in ["fight", "elite", "boss"]:
+		duel(kind)
+		return
+	music.play(NIGHT_MUSIC[run.night - 1])
 	match kind:
-		"fight", "elite", "boss": duel(kind)
 		"shop":
 			shop_stock = run.shop()
 			for id in shop_stock.cards: Meta.see("cards", id)
@@ -1431,6 +1453,7 @@ func _leave() -> void:
 func duel(kind: String) -> void:
 	H = size.y
 	var b = run.battle(kind)
+	music.play(["boss"] if kind == "boss" else (["elite", "duel"] if kind == "elite" else ["duel"]))
 	for f in b.foes: Meta.see("foes", f.id)
 	Meta.save()
 	if screen != null: screen.queue_free()
@@ -1461,6 +1484,7 @@ func _after_duel(b, kind: String) -> void:
 		if run.won: ending()
 		else: result()
 		return
+	music.play(NIGHT_MUSIC[run.night - 1])
 	if reward.boss:
 		_boss_reward(reward)
 		return
@@ -1999,6 +2023,7 @@ func _event_result(e: Dictionary, opt: Dictionary) -> void:
 ## Morning after the third night: the host offers you his face. With enough notes there is a door.
 func ending() -> void:
 	var s := _swap()
+	music.play("dawn")
 	# dawn at last: the corridor window from the prologue, or the attic when a door is waiting
 	UI.backdrop(s, "bg/bg_attic.jpg" if Meta.notes_count() >= 9 else "bg/bg_story6.jpg", 0.25)
 	# the face on offer: someone else's, worn for a hundred years, and a different one every win
@@ -2078,6 +2103,8 @@ func result() -> void:
 	var lost: bool = not run.won
 	if lost: _defeat_backdrop(s)
 	else: UI.backdrop(s, "bg/bg_title.jpg", 0.55)
+	if lost: music.play("defeat", false)
+	else: music.play("dawn")
 	var first_ui := s.get_child_count()
 	var h: String = run.house
 	var counts := mode != "custom"

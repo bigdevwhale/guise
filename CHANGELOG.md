@@ -6,6 +6,17 @@ line "<!-- tg", then 2-4 short lines in Russian for users (what is new, what is 
 then close it like any HTML comment. The release notes carry it, and the chat bot posts those lines.
 -->
 
+## [1.0.6] - 2026-12-21
+
+- Music. The ball now has its own: a theme for the title screen and the Palazzo, one for each of the three nights (the Ballroom, the Theatre, the Mirror Pavilion), duels, dangerous guests and the hosts of the night, a dawn for the ending and a short farewell when the ball goes on without you. Tracks crossfade from screen to screen and play on in the shop, on the balcony and in encounters.
+- A «Music» switch in the Palazzo, next to «Sound», to turn the music off and keep the sounds.
+
+<!-- tg
+«Личина» 1.0.6: на балу заиграла музыка – своя тема у меню, у каждой из трёх ночей, у дуэлей, опасных гостей и хозяев ночи, рассвет в финале.
+Треки плавно сменяют друг друга при переходах между экранами.
+В Палаццо рядом со «Звуком» появилась кнопка «Музыка»: можно выключить музыку и оставить звуки.
+-->
+
 ## [1.0.5] - 2026-12-16
 
 - A new launch screen: an ivory mask in a laurel wreath on the night-teal of the game. The app icon no longer flashes in the middle of the screen before it.
