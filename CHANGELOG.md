@@ -6,6 +6,15 @@ line "<!-- tg", then 2-4 short lines in Russian for users (what is new, what is 
 then close it like any HTML comment. The release notes carry it, and the chat bot posts those lines.
 -->
 
+## [1.0.9] - 2026-12-22
+
+- A StillCraft window in the Palazzo's Settings: report a bug, suggest an idea, follow updates, join the Telegram community, support the project or read the source code. Links open in Telegram or your browser, only when you tap them; the game still has no internet permission.
+
+<!-- tg
+«Личина» 1.0.9: в «Настройках» Палаццо появился раздел StillCraft.
+Оттуда можно сообщить об ошибке, предложить идею, подписаться на обновления, зайти в чат и поддержать проект.
+-->
+
 ## [1.0.8] - 2026-12-21
 
 - Ready for Google Play: each release now also carries a signed Android App Bundle (Guise.aab) next to the APK. The game itself is unchanged.

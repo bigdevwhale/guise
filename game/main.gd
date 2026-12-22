@@ -20,6 +20,7 @@ const KIND := {
 	"boss": ["boss", "Хозяин ночи", "Host of the night", "", ""],
 }
 const NIGHT_BG := ["bg/bg_map.jpg", "bg/bg_map2.jpg", "bg/bg_map3.jpg"]
+const BOT := "https://t.me/ArcaneWhisperBot?start="
 const NIGHT_MUSIC := ["night1", "night2", "night3"]
 
 var run
@@ -334,16 +335,43 @@ func settings() -> void:
 			Meta.save()
 			o.queue_free()
 			note(UI.t("Хорошо. В следующем бою Распорядитель снова всё покажет, а на карте, в лавке и на балконе подскажет заново.", "Very well. In your next duel the Master of Ceremonies will show you everything again, and the map, shop and balcony will get their hints back.")), "dark"])
-	var ph := 96.0 + rows.size() * 64 + 70
+		rows.append(["StillCraft", func():
+			o.queue_free()
+			stillcraft(), "dark"])
+	_menu(o, UI.t("Настройки", "Settings"), rows)
+
+## The StillCraft community: the bot's deep links (a bug, an idea, updates for this game), the chat, support, the code.
+## The game itself never goes online: each link opens in Telegram or the browser.
+func stillcraft() -> void:
+	var o := _overlay(0.75)
+	var rows := []
+	for l in [
+		[UI.t("Сообщить об ошибке", "Report a bug"), BOT + "bug_guise"],
+		[UI.t("Предложить идею", "Suggest an idea"), BOT + "wish_guise"],
+		[UI.t("Следить за обновлениями", "Follow updates"), BOT + "f_guise"],
+		[UI.t("Сообщество в Telegram", "Telegram community"), "https://t.me/+Q4gFEDk8O842OGVi"],
+		[UI.t("Поддержать проект", "Support the project"), "https://bigdevwhale.github.io/stillcraft/support/"],
+		[UI.t("Исходный код", "Source code"), "https://github.com/bigdevwhale/guise"],
+	]:
+		rows.append([l[0], OS.shell_open.bind(l[1]), "dark"])
+	_menu(o, "StillCraft", rows, UI.t("Ссылки открываются в Telegram или браузере, только когда вы на них нажмёте.", "Links open in Telegram or your browser, only when you tap them."))
+
+## A wooden window with a column of buttons ([text, callback, style] each), an optional footnote and «Close».
+func _menu(o: Control, heading: String, rows: Array, foot := "") -> void:
+	var foot_h := 56.0 if foot != "" else 0.0
+	var ph := 96.0 + rows.size() * 64 + foot_h + 70
 	var y := (H - ph) / 2
 	var panel := UI.wood()
 	panel.mouse_filter = Control.MOUSE_FILTER_STOP
 	UI.place(o, panel, Vector2(50, y), Vector2(440, ph))
-	UI.place(o, UI.label(UI.t("Настройки", "Settings"), 26, UI.GOLD, true), Vector2(50, y + 24), Vector2(440, 36))
+	UI.place(o, UI.label(heading, 26, UI.GOLD, true), Vector2(50, y + 24), Vector2(440, 36))
 	var ry := y + 80
 	for r in rows:
 		UI.place(o, UI.button(r[0], r[1], r[2], 19), Vector2(90, ry), Vector2(360, 54))
 		ry += 64
+	if foot != "":
+		UI.place(o, UI.wrap_label(foot, 15, 360, UI.PAPER), Vector2(90, ry), Vector2(360, 48))
+		ry += foot_h
 	UI.place(o, UI.button(UI.t("Закрыть", "Close"), o.queue_free, "dark", 17), Vector2(170, ry + 6), Vector2(200, 46))
 
 func _new_night() -> void:
