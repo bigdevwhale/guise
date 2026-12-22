@@ -6,6 +6,14 @@ line "<!-- tg", then 2-4 short lines in Russian for users (what is new, what is 
 then close it like any HTML comment. The release notes carry it, and the chat bot posts those lines.
 -->
 
+## [1.0.11] - 2026-12-22
+
+- Built for Android 16 (API 36), as Google Play now requires. The game itself is unchanged.
+
+<!-- tg
+«Личина» 1.0.11: сборка обновлена под Android 16, как теперь требует Google Play. В самой игре ничего не изменилось.
+-->
+
 ## [1.0.10] - 2026-12-22
 
 - The Google Play bundle has its own package id, `app.stillcraft.guise`, and no donation link. The APK here is unchanged and updates as before.

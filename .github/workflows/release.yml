@@ -111,6 +111,10 @@ jobs:
             timeout 1200 "$GODOT" --headless --path . --export-debug "Android" dist/Guise.apk
           fi
           test -s dist/Guise.apk
+          # Google Play takes only target API 36; the AAB below comes from the same preset
+          aapt2=$(ls -d "$ANDROID_SDK_ROOT"/build-tools/*/aapt2 | sort -V | tail -1)
+          "$aapt2" dump badging dist/Guise.apk | tee /tmp/badging.txt | grep -E "^package|targetSdkVersion"
+          grep -q "targetSdkVersion:'36'" /tmp/badging.txt
           ls -la dist
 
       - name: Export the AAB for Google Play

@@ -1,8 +1,12 @@
-"""Gives the Android build template a launch screen without the app icon.
+"""Gives the Android build template a launch screen without the app icon, and raises it to API 36.
 
 Android shows its own launch screen before the engine starts. Godot's theme for it puts the launcher icon
 in the middle and marks those attributes as reserved, so the activity gets a theme of ours instead:
 the colour of the boot splash (application/boot_splash/bg_color) and an empty icon.
+
+Google Play takes only apps that target API 36, and the 4.5.1 template compiles against 35. The target itself
+is gradle_build/target_sdk in export_presets.cfg. For apps that target 36, Android stops calling onBackPressed,
+which the engine's back button relies on, so the activity opts out of that.
 
 Run after installing the Android build template into android/build (the export uses a Gradle build):
 
@@ -14,6 +18,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 BUILD = ROOT / "android" / "build"
+SDK = 36
 COLOR = "#10282C"  # the flat edge of art/splash.png
 
 STYLE = """<?xml version="1.0" encoding="utf-8"?>
@@ -65,8 +70,20 @@ def main():
     new, n = re.subn(r'android:theme="@style/(GodotAppSplashTheme|GuiseSplashTheme)"', 'android:theme="@style/GuiseSplashTheme"', text)
     if n != 1:
         sys.exit("AndroidManifest.xml: expected one activity with the splash theme, found %d" % n)
+    if "enableOnBackInvokedCallback" not in new:
+        new, n = re.subn(r'(<activity\s+android:name="\.GodotApp")',
+                         r'\1\n            android:enableOnBackInvokedCallback="false"', new)
+        if n != 1:
+            sys.exit("AndroidManifest.xml: expected one GodotApp activity, found %d" % n)
     manifest.write_text(new, encoding="utf-8")
-    print("android/build: launch screen", COLOR, "without the icon")
+    config = BUILD / "config.gradle"
+    text = config.read_text(encoding="utf-8")
+    for key in ("compileSdk", "targetSdk"):
+        text, n = re.subn(r"(\b%s\s*:\s*)\d+" % key, r"\g<1>%d" % SDK, text)
+        if n != 1:
+            sys.exit("config.gradle: expected one %s, found %d" % (key, n))
+    config.write_text(text, encoding="utf-8")
+    print("android/build: launch screen", COLOR, "without the icon, API", SDK)
 
 
 if __name__ == "__main__":
