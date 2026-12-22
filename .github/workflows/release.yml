@@ -116,11 +116,14 @@ jobs:
       - name: Export the AAB for Google Play
         if: env.SIGNING_KEYSTORE_BASE64 != ''
         run: |
-          # the same preset, switched from APK to an Android App Bundle
+          # the same preset, switched from APK to an Android App Bundle; app.guise is taken on Google Play,
+          # so the bundle has its own package id, and the "play" feature hides the donation link
           sed -i '/^gradle_build\/export_format=/d; s/^gradle_build\/use_gradle_build=true$/&\ngradle_build\/export_format=1/' export_presets.cfg
-          grep -E '^gradle_build/' export_presets.cfg
+          sed -i 's/^package\/unique_name=.*/package\/unique_name="app.stillcraft.guise"/; s/^custom_features=.*/custom_features="play"/' export_presets.cfg
+          grep -E '^(gradle_build/|package/unique_name|custom_features)' export_presets.cfg
           timeout 1200 "$GODOT" --headless --path . --export-release "Android" dist/Guise.aab
           test -s dist/Guise.aab
+          unzip -p dist/Guise.aab base/manifest/AndroidManifest.xml | grep -aq 'app\.stillcraft\.guise'
           ls -la dist
 
       - name: Release notes from CHANGELOG.md

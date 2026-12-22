@@ -345,14 +345,17 @@ func settings() -> void:
 func stillcraft() -> void:
 	var o := _overlay(0.75)
 	var rows := []
-	for l in [
+	var links := [
 		[UI.t("Сообщить об ошибке", "Report a bug"), BOT + "bug_guise"],
 		[UI.t("Предложить идею", "Suggest an idea"), BOT + "wish_guise"],
 		[UI.t("Следить за обновлениями", "Follow updates"), BOT + "f_guise"],
 		[UI.t("Сообщество в Telegram", "Telegram community"), "https://t.me/+Q4gFEDk8O842OGVi"],
 		[UI.t("Поддержать проект", "Support the project"), "https://bigdevwhale.github.io/stillcraft/support/"],
 		[UI.t("Исходный код", "Source code"), "https://github.com/bigdevwhale/guise"],
-	]:
+	]
+	# Google Play restricts links to payments outside its billing: its build has the "play" feature (release.yml)
+	if OS.has_feature("play"): links.remove_at(4)
+	for l in links:
 		rows.append([l[0], OS.shell_open.bind(l[1]), "dark"])
 	_menu(o, "StillCraft", rows, UI.t("Ссылки открываются в Telegram или браузере, только когда вы на них нажмёте.", "Links open in Telegram or your browser, only when you tap them."))
 

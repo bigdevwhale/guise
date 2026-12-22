@@ -44,7 +44,7 @@ godot --path . --resolution 540x1170 -s tests/screens.gd             # прох�
 godot --headless --path . --export-debug Android build/Guise.apk      # отладочный APK
 ```
 
-Картинки делают `tools/gen_art.py` (промпты) и `tools/cut.py` (нарезка листов). Пакет: `app.guise`. Тег `v*` запускает сборку подписанного APK в GitHub Actions и выпускает релиз с текстом из `CHANGELOG.md`.
+Картинки делают `tools/gen_art.py` (промпты) и `tools/cut.py` (нарезка листов). Пакет: `app.guise` (в сборке для Google Play – `app.stillcraft.guise`). Тег `v*` запускает сборку подписанных APK и AAB в GitHub Actions и выпускает релиз с текстом из `CHANGELOG.md`.
 
 APK собирается через Gradle, чтобы системная заставка Android не показывала иконку перед заставкой игры: распакуйте `android_source.zip` из шаблонов экспорта 4.5.1 в `android/build` и запустите `python tools/android_splash.py` (в релизной сборке это делается само).
 
