@@ -800,7 +800,8 @@ func _refresh_bottom() -> void:
 	_well(Vector2(10, 6), 104, "deck", str(b.draw_pile.size()), UI.t("колода", "to draw"), func(): main.card_list(UI.t("Колода: что ещё придёт", "Draw pile: what is still to come"), b.draw_pile, true))
 	_well(Vector2(120, 6), 104, "discard", str(b.discard.size()), UI.t("сброс", "discard"), func(): main.card_list(UI.t("Сброс: карты лежат уже перевёрнутыми", "Discard: cards already lie flipped"), b.discard, false))
 	_well(Vector2(230, 6), 114, "sleeve", "%d/%d" % [b.sleeve.size(), b.sleeve_cap()], UI.t("рукав", "sleeve"), func():
-		if b.sleeve.is_empty(): main.note(UI.t("[b]Рукав.[/b] Раз в ход одну карту из руки можно спрятать в рукав: она вернётся в начале следующего хода.", "[b]Sleeve.[/b] Once a turn you may tuck one card from your hand into your sleeve: it comes back at the start of your next turn."))
+		if b.sleeve.is_empty() and b.sleeve_cap() > 1: main.note(UI.t("[b]Рукав.[/b] За ход в него можно спрятать несколько карт из руки, сейчас мест: %d. Они вернутся в начале следующего хода.", "[b]Sleeve.[/b] You may tuck several cards from your hand each turn, places now: %d. They come back at the start of your next turn.") % b.sleeve_cap())
+		elif b.sleeve.is_empty(): main.note(UI.t("[b]Рукав.[/b] Раз в ход одну карту из руки можно спрятать в рукав: она вернётся в начале следующего хода.", "[b]Sleeve.[/b] Once a turn you may tuck one card from your hand into your sleeve: it comes back at the start of your next turn."))
 		else: main.card_list(UI.t("В рукаве", "In your sleeve"), b.sleeve, false))
 	var end_b := UI.button(UI.t("Конец хода", "End turn"), func(): _act(func(): b.end_turn()), "rose", 19)
 	end_b.disabled = not b.pending.is_empty()

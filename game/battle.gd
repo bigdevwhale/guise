@@ -346,7 +346,7 @@ func _start_turn() -> void:
 	mirror_face_done = false
 	violin_done = false
 	flips_left = 2 if has("fork") else 1
-	tucks_left = 1
+	tucks_left = sleeve_cap()  # every place in the sleeve can be filled each turn (#3)
 	var back := sleeve.size()
 	for c in sleeve: hand.append(c)
 	sleeve.clear()
@@ -453,6 +453,7 @@ func _apply(fx: Array) -> void:
 		"pow":
 			p.pow[fx[1]] = pw(fx[1]) + int(fx[2])
 			if fx[1] == "retal_turn": p.retal += int(fx[2])
+			if fx[1] == "sleeve_cap": tucks_left += int(fx[2])
 		"dmg_per":
 			var per: int = int(fx[2])
 			if current.has("mul"): per = int(per * current.mul)
@@ -907,11 +908,13 @@ func bot_turn() -> void:
 		if best < 0: break
 		play(best, best_t)
 	if result == "" and pending.is_empty():
-		if tucks_left > 0 and sleeve.size() < sleeve_cap():
+		while tucks_left > 0 and sleeve.size() < sleeve_cap():
+			var spare := -1
 			for i in hand.size():
 				if not can_play(hand[i]) and not D.has_fx(D.side_of(hand[i]), "unplayable"):
-					tuck(i)
+					spare = i
 					break
+			if spare < 0 or not tuck(spare): break
 		end_turn()
 
 func _bot_pick() -> void:

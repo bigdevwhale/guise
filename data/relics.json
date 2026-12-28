@@ -4,7 +4,7 @@
 {"id": "compact", "ru": "Пудреница", "en": "Powder Compact", "tru": "В начале боя: 6 защиты.", "ten": "At the start of a duel: 6 Guard."},
 {"id": "salts", "ru": "Нюхательная соль", "en": "Smelling Salts", "tru": "После боя восстанавливает 5 здоровья.", "ten": "Heal 5 after each duel."},
 {"id": "needle", "ru": "Игла масочника", "en": "Mask-Maker's Needle", "tru": "В начале боя все враги теряют 3 спеси.", "ten": "At the start of a duel every foe loses 3 Poise."},
-{"id": "glove", "ru": "Запасная перчатка", "en": "Spare Glove", "tru": "В рукав помещаются две карты.", "ten": "Your sleeve holds two cards."},
+{"id": "glove", "ru": "Запасная перчатка", "en": "Spare Glove", "tru": "За ход можно спрятать в рукав две карты, а не одну.", "ten": "You may tuck two cards into your sleeve each turn, not one."},
 {"id": "fork", "ru": "Камертон", "en": "Tuning Fork", "tru": "Два бесплатных переворота за ход.", "ten": "Two free flips each turn."},
 {"id": "beak", "ru": "Чумной клюв", "en": "Plague Beak", "tru": "В начале боя все враги получают 2 Хвори.", "ten": "At the start of a duel every foe gets 2 Blight."},
 {"id": "bell", "ru": "Бубенец", "en": "Jingle Bell", "tru": "Каждая третья карта за ход: возьмите карту.", "ten": "Every third card you play in a turn: draw a card."},

@@ -28,7 +28,7 @@ const POWERS := {
 	"crew_speed": ["В начале хода счётчики свиты убывают на %d.", "At the start of your turn the troupe's counters drop by %d."],
 	"dn_luck": ["Ставки «пан или пропал» выигрывают в 3 случаях из 4.", "Double-or-nothing bets win 3 times in 4."],
 	"sleeve_cour": ["Каждая карта, вернувшаяся из рукава: Кураж +%d.", "Each card back from your sleeve: +%d Flair."],
-	"sleeve_cap": ["В рукав помещается на %d карту больше.", "Your sleeve holds %d more card."],
+	"sleeve_cap": ["Каждый ход прячьте в рукав ещё %d.", "Each turn, tuck %d more."],
 	"tuck_draw": ["Спрятав карту в рукав, возьмите %d.", "Tucking a card into your sleeve draws %d."],
 	"draw_turn": ["Каждый ход берите на %d карту больше.", "Draw %d more card each turn."],
 	"comp_block": ["Каждая Выдержка даёт %d защиты.", "Each point of Composure gives %d Guard."],

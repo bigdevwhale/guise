@@ -6,6 +6,17 @@ line "<!-- tg", then 2-4 short lines in Russian for users (what is new, what is 
 then close it like any HTML comment. The release notes carry it, and the chat bot posts those lines.
 -->
 
+## [1.0.12] - 2026-12-28
+
+- The Spare Glove works (#3): with it you may tuck two cards into your sleeve each turn. Before, the sleeve showed two places but took only one card.
+- Ace up the Sleeve had the same fault: its Face now lets you tuck one more card each turn, starting with the turn you play it.
+- Both descriptions say so, and a tap on the empty sleeve tells how many places it has now.
+
+<!-- tg
+«Личина» 1.0.12: «Запасная перчатка» наконец работает – с ней за ход можно спрятать в рукав две карты.
+«Туз в рукаве» тоже исправлен: каждый ход в рукав помещается на одну карту больше.
+-->
+
 ## [1.0.11] - 2026-12-22
 
 - Built for Android 16 (API 36), as Google Play now requires. The game itself is unchanged.

@@ -99,6 +99,36 @@ func _initialize() -> void:
 	if bf.p.block != 4:
 		failed = true
 		printerr("a foe's hand flip did not count for flip_block: guard ", bf.p.block)
+	# the sleeve: one card a turn, two with the Spare Glove, one more with Ace up the Sleeve; all come back next turn
+	for relic in [[], ["glove"]]:
+		var bs := B.new()
+		bs.setup([], 70, 70, relic, ["footman"], {"seed": 5})
+		bs.discard = []
+		bs.draw_pile = []
+		var places: int = 1 + relic.size()
+		for turn_n in 2:
+			bs.hand = [D.new_card("candle"), D.new_card("candle"), D.new_card("candle"), D.new_card("candle")]
+			var tucked := 0
+			while bs.tuck(0): tucked += 1
+			if tucked != places:
+				failed = true
+				printerr("sleeve took ", tucked, " cards of ", places, " with ", relic)
+			bs.hand = []
+			bs.discard = []
+			bs.end_turn()
+			if bs.hand.size() != places or not bs.sleeve.is_empty():
+				failed = true
+				printerr("sleeve gave back ", bs.hand.size(), " cards of ", places)
+		var ace := D.new_card("s_ace")
+		ace.face = true
+		bs.hand = [ace, D.new_card("candle"), D.new_card("candle"), D.new_card("candle"), D.new_card("candle")]
+		bs.p.energy = 9
+		bs.play(0, 0)
+		var more := 0
+		while bs.tuck(0): more += 1
+		if more != places + 1:
+			failed = true
+			printerr("Ace up the Sleeve: tucked ", more, " of ", places + 1)
 	# every boss can be fought to the end
 	for nt in D.nights:
 		for enc in nt.boss + nt.elite:
